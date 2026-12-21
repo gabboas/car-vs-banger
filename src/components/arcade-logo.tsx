@@ -88,6 +88,7 @@ export function ArcadeLogo({ px = 2, play = true, style }: Props) {
   return (
     <Pressable
       onPress={run}
+      hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
       accessibilityRole="image"
       accessibilityLabel="Car vs Banger logo: a black car and a red car facing each other with VS between them"
       style={[styles.logo, style]}>

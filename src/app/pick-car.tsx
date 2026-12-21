@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.three - Spacing.one,
   },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
-  suggestion: { borderWidth: 1.5, cursor: 'pointer', borderRadius: Radius.pill, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one },
+  suggestion: { borderWidth: 1.5, cursor: 'pointer', borderRadius: Radius.pill, paddingHorizontal: Spacing.two, minHeight: 44, justifyContent: 'center' },
   list: {
     gap: Spacing.two,
     paddingVertical: Spacing.two,
