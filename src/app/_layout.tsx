@@ -19,14 +19,21 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   // The arcade intro plays once each time the app starts, on top of everything.
   const [showIntro, setShowIntro] = useState(true);
+  // After the very first visit, a 2-second version plays instead of the full fight (web only: we remember it in this browser).
+  const [shortIntro, setShortIntro] = useState(false);
   // On the web, play it only once per browser session, so people moving between pages don't see it again.
   useEffect(() => {
     // Runs after first render on purpose: the server-drawn page can't read sessionStorage.
+    if (Platform.OS !== 'web') return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (Platform.OS === 'web' && window.sessionStorage.getItem('introSeen')) setShowIntro(false);
+    if (window.sessionStorage.getItem('introSeen')) setShowIntro(false);
+    else if (window.localStorage.getItem('introSeenEver')) setShortIntro(true);
   }, []);
   const finishIntro = () => {
-    if (Platform.OS === 'web') window.sessionStorage.setItem('introSeen', '1');
+    if (Platform.OS === 'web') {
+      window.sessionStorage.setItem('introSeen', '1');
+      window.localStorage.setItem('introSeenEver', '1');
+    }
     setShowIntro(false);
   };
   // On the web, pages are first drawn on the server (which can't know about dark mode),
@@ -51,7 +58,7 @@ export default function RootLayout() {
             }}
           />
         </Stack>
-        {showIntro && <IntroScreen onDone={finishIntro} />}
+        {showIntro && <IntroScreen onDone={finishIntro} short={shortIntro} />}
       </CompareProvider>
       </BudgetProvider>
       </CountryProvider>
