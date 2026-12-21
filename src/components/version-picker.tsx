@@ -1,23 +1,24 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { AttentionPulse } from '@/components/attention-pulse';
 import { Card } from '@/components/card';
 import { YearPicker } from '@/components/year-picker';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useCompare } from '@/context/compare-context';
 import { carName, type Car } from '@/data/cars';
-import { allSizesToShow, fuelsFor, sizesFor, useCarVersions } from '@/hooks/use-car-versions';
+import { allSizesToShow, fuelsFor, missingParts, sizesFor, useCarVersions } from '@/hooks/use-car-versions';
 import { useTheme } from '@/hooks/use-theme';
 
 const ALL_FUELS = ['Petrol', 'Diesel', 'Hybrid', 'Electric'];
 
-// Engine size is required (fuel and year are optional). It changes power, fuel use and parts.
+// Year, fuel and engine size are all required. It changes power, fuel use and parts.
 export function VersionPicker({ cars, title = 'Pick year and engine size' }: { cars: Car[]; title?: string }) {
   return (
     <Card>
       <ThemedText type="heading">{title}</ThemedText>
       <ThemedText type="caption" themeColor="textSecondary">
-        Pick the model year and the engine size you have in mind. The year changes the reliability and comfort scores (older cars score lower, see the row details). Fuel is optional.
+        Pick the model year and the engine size you have in mind. The year changes the reliability and comfort scores (older cars score lower, see the row details). Fuel and engine size change power, fuel use and parts. All three are needed to compare.
       </ThemedText>
       {cars.map((car) => (
         <CarVersion key={car.id} car={car} />
@@ -66,6 +67,7 @@ export function CarVersion({ car }: { car: Car }) {
   // Sizes: real ones for this fuel and year are normal chips; common sizes that do not exist for this model are greyed out.
   const available = loading ? [] : sizesFor(options, fuelPicked, car.year);
   const sizes = loading ? [] : allSizesToShow(options, fuelPicked);
+  const need = loading ? { year: car.year === undefined, fuel: true, size: false } : missingParts(car, options);
 
   return (
     <View style={styles.car}>
@@ -73,7 +75,9 @@ export function CarVersion({ car }: { car: Car }) {
       <ThemedText type="caption" style={car.year ? { opacity: 0.7 } : { color: theme.tint, fontWeight: '600' }}>
         {car.year ? 'Model year' : 'Choose the model year:'}
       </ThemedText>
-      <YearPicker year={car.year} onPick={(y) => setYear(car.id, y)} />
+      <AttentionPulse active={need.year}>
+        <YearPicker year={car.year} onPick={(y) => setYear(car.id, y)} />
+      </AttentionPulse>
       {loading && (
         <View style={styles.checking}>
           <ActivityIndicator color={theme.tint} />
@@ -93,8 +97,13 @@ export function CarVersion({ car }: { car: Car }) {
         </ThemedText>
       )}
       {fuels.length > 0 && (
+        <AttentionPulse active={need.fuel}>
+        {need.fuel && (
+          <ThemedText type="caption" style={{ color: theme.tint, fontWeight: '600' }}>
+            Choose the fuel:
+          </ThemedText>
+        )}
         <View style={styles.chips}>
-          {chip('Any fuel', !fuelPicked, () => setVersion(car.id, undefined, car.litres))}
           {/* All four fuels are always listed: the ones this model never came with are red and struck through. */}
           {ALL_FUELS.map((fuel) => {
             const found = fuels.find((f) => f.fuel === fuel);
@@ -106,12 +115,14 @@ export function CarVersion({ car }: { car: Car }) {
             });
           })}
         </View>
+        </AttentionPulse>
       )}
       {sizes.length > 0 && (
+        <AttentionPulse active={need.size && !need.fuel}>
         <View style={styles.chips}>
-          {!(car.pickedVersion && car.litres && available.includes(car.litres)) && (
+          {need.size && (
             <ThemedText type="caption" style={{ color: theme.tint, fontWeight: '600' }}>
-              Choose the engine size:
+              {need.fuel ? 'Pick the fuel first, then the engine size:' : 'Choose the engine size:'}
             </ThemedText>
           )}
           {sizes.map((l) =>
@@ -120,6 +131,7 @@ export function CarVersion({ car }: { car: Car }) {
               : unavailable(`${l.toFixed(1)} L`),
           )}
         </View>
+        </AttentionPulse>
       )}
     </View>
   );
