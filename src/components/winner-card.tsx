@@ -49,9 +49,10 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
   const ranked = rankCars(inputs, country.currency, weights);
   const [winner] = ranked;
   const names = shortNames(cars);
-  // Categories where one car (or a few) beat the rest. A tie between every car is left out.
-  const wins = ranked.categories.filter((c) => c.ids.length < ranked.length);
-  const winnerWon = ranked.categories.filter((c) => c.ids.includes(winner.id) && c.ids.length < ranked.length);
+  // Only categories the user has not switched off. A tie between every car stays in the list, shown as "All tie".
+  const active = ranked.categories.filter((c) => weights[c.key] > 0);
+  const allTie = (ids: string[]) => ids.length === ranked.length;
+  const winnerWon = active.filter((c) => c.ids.includes(winner.id) && !allTie(c.ids));
   const guessed = inputs.filter((i) => i.generic).length;
 
   return (
@@ -71,7 +72,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
           {winnerWon.length > 0 && (
             <View style={styles.wonRow}>
               <ThemedText type="caption" themeColor="textSecondary">
-                Wins {winnerWon.length} of 6
+                Wins {winnerWon.length} of {active.length}
               </ThemedText>
               {winnerWon.map((c) => (
                 <PixelSprite key={c.key} sprite={CATEGORY_ICONS[c.key]} palette={categoryPalette(catColors[c.key], theme.card)} px={1} />
@@ -112,20 +113,41 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
         ))}
       </View>
 
+      <View style={[styles.section, { borderTopColor: theme.border }]}>
+        <Pressable
+          onPress={() => setShowMatters((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showMatters }}
+          style={styles.howButton}>
+          <ThemedText type="small" style={{ color: theme.tint, fontWeight: '600' }}>
+            What matters most to you?{isDefault ? '' : ' (changed)'} {showMatters ? '▴' : '▾'}
+          </ThemedText>
+        </Pressable>
+        {showMatters && (
+          <>
+            {/* Live scores, so you can watch them change while tapping the buttons below */}
+            <ThemedText type="smallBold" accessibilityLiveRegion="polite">
+              Overall now: {ranked.map((r) => `${names[r.id]} ${r.overall.toFixed(1)}`).join(' · ')}
+            </ThemedText>
+            <ImportanceSliders />
+          </>
+        )}
+      </View>
+
       {/* Who won each category, in the same order and colours as the table */}
-      {wins.length > 0 && (
+      {active.length > 0 && (
         <View style={[styles.section, { borderTopColor: theme.border }]}>
           <ThemedText type="caption" themeColor="textSecondary" style={styles.sectionTitle}>
             CATEGORY WINNERS
           </ThemedText>
-          {wins.map((c) => (
+          {active.map((c) => (
             <View key={c.key} style={styles.catRow}>
               <PixelSprite sprite={CATEGORY_ICONS[c.key]} palette={categoryPalette(catColors[c.key], theme.card)} px={1} />
               <ThemedText type="caption" themeColor="textSecondary" style={styles.catLabel} numberOfLines={1}>
                 {c.label}
               </ThemedText>
               <ThemedText type="smallBold" style={styles.catName} numberOfLines={1}>
-                {c.ids.map((id) => names[id]).join(', ')}
+                {allTie(c.ids) ? 'All tie' : c.ids.map((id) => names[id]).join(', ')}
               </ThemedText>
               <ThemedText type="caption" themeColor="textSecondary" style={styles.catValue} numberOfLines={1}>
                 {c.value}
@@ -144,19 +166,6 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
         </View>
       )}
 
-      <View style={[styles.section, { borderTopColor: theme.border }]}>
-        <Pressable
-          onPress={() => setShowMatters((v) => !v)}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: showMatters }}
-          style={styles.howButton}>
-          <ThemedText type="small" style={{ color: theme.tint, fontWeight: '600' }}>
-            What matters most to you?{isDefault ? '' : ' (changed)'} {showMatters ? '▴' : '▾'}
-          </ThemedText>
-        </Pressable>
-        {showMatters && <ImportanceSliders />}
-      </View>
-
       <Pressable
         onPress={() => setShowHow((v) => !v)}
         accessibilityRole="button"
@@ -170,7 +179,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
         <ThemedText type="caption" themeColor="textSecondary">
           Reliability, comfort, power, cheap parts, boot space and fuel economy are each scaled to 10, and the overall is their
           average. At first they count equally. If you change “What matters most to you?”, each one is multiplied by the importance you
-          gave it (Off = ignored) before averaging. Only the overall changes, not the category winners. Read the details below too.
+          gave it (Off = ignored) before averaging. Categories set to Off are also left out of the winners list. Read the details below too.
         </ThemedText>
       )}
     </View>
