@@ -16,22 +16,23 @@ const ROWS: { key: CategoryKey; label: string }[] = [
   { key: 'economy', label: 'Fuel economy' },
 ];
 
-const WORDS = ['Ignored', 'Barely', 'A little', 'Normal', 'Important', 'Very important'];
+const WORDS = ['Off', 'Barely', 'A little', 'Normal', 'Important', 'Very important'];
 
-// One row of tappable steps per category: "Off", then 1 to 5. Steps up to the chosen level are filled.
+// One row per category: an on/off switch, then tappable steps 1 to 5. Steps up to the chosen level are filled.
 // (Plain buttons instead of a slider: they work the same on web, Android and with a screen reader, and need no extra package.)
 export function ImportanceSliders() {
   const theme = useTheme();
   const catColors = useCategoryColors();
-  const { weights, setLevel, reset, isDefault } = useWeights();
+  const { levels, enabled, setLevel, toggle, reset, isDefault } = useWeights();
 
   return (
     <View style={styles.wrap}>
       <ThemedText type="caption" themeColor="textSecondary">
-        Tap a step to say how much each thing matters to you. The overall score updates. Categories set to Off are left out of the winners too.
+        Tap a step to say how much each thing matters to you. The overall score updates. Switch a category off to ignore it. It also leaves the winners list, and keeps its level for when you switch it back on.
       </ThemedText>
       {ROWS.map(({ key, label }) => {
-        const level = weights[key];
+        const level = levels[key];
+        const on = enabled[key];
         return (
           <View key={key} style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={`${label} importance`}>
             <View style={styles.rowTop}>
@@ -40,15 +41,24 @@ export function ImportanceSliders() {
                 {label}
               </ThemedText>
               <ThemedText type="caption" themeColor="textSecondary">
-                {WORDS[level]}
+                {on ? WORDS[level] : 'Off'}
               </ThemedText>
+              <Pressable
+                onPress={() => toggle(key)}
+                accessibilityRole="switch"
+                accessibilityLabel={`${label} on or off`}
+                accessibilityState={{ checked: on }}
+                aria-checked={on}
+                hitSlop={8}
+                style={[styles.toggle, { backgroundColor: on ? theme.tint : theme.border }]}>
+                <View style={[styles.knob, { backgroundColor: on ? theme.onTint : theme.textSecondary, alignSelf: on ? 'flex-end' : 'flex-start' }]} />
+              </Pressable>
             </View>
-            <View style={styles.steps}>
-              {Array.from({ length: MAX_LEVEL + 1 }, (_, n) => {
-                const filled = n > 0 && n <= level;
-                const selected = n === level;
-                // A chosen "Off" gets a solid dark fill so it is easy to spot (the numbers use the tint colour).
-                const offSelected = n === 0 && selected;
+            <View style={[styles.steps, !on && styles.dim]}>
+              {Array.from({ length: MAX_LEVEL }, (_, i) => {
+                const n = i + 1;
+                const filled = on && n <= level;
+                const selected = on && n === level;
                 return (
                   <Pressable
                     key={n}
@@ -56,16 +66,17 @@ export function ImportanceSliders() {
                     accessibilityRole="radio"
                     accessibilityLabel={`${label}: ${WORDS[n]}`}
                     accessibilityState={{ selected }}
+                    aria-checked={selected}
                     style={[
                       styles.step,
                       {
                         borderColor: selected ? theme.tint : theme.border,
-                        backgroundColor: offSelected ? theme.text : filled ? theme.tint : 'transparent',
+                        backgroundColor: filled ? theme.tint : 'transparent',
                         borderWidth: selected ? 2 : 1,
                       },
                     ]}>
-                    <ThemedText type="caption" style={{ color: offSelected ? theme.background : filled ? theme.onTint : theme.text }}>
-                      {n === 0 ? 'Off' : n}
+                    <ThemedText type="caption" style={{ color: filled ? theme.onTint : theme.text }}>
+                      {n}
                     </ThemedText>
                   </Pressable>
                 );
@@ -92,5 +103,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   steps: { flexDirection: 'row', gap: Spacing.one },
   step: { flex: 1, minHeight: 44, borderRadius: Radius.small, alignItems: 'center', justifyContent: 'center' },
+  dim: { opacity: 0.45 },
+  toggle: { width: 48, height: 28, borderRadius: 14, padding: 3, justifyContent: 'center' },
+  knob: { width: 22, height: 22, borderRadius: 11 },
   reset: { minHeight: 44, justifyContent: 'center' },
 });
