@@ -8,9 +8,10 @@ import { databaseDetails, DATABASE_UPDATED, idealYears } from '@/data/car-databa
 import type { OfficialSpecs } from '@/server/car-official';
 import { carName, type Car } from '@/data/cars';
 import type { Country } from '@/data/countries';
+import { bootFor } from '@/data/boot-space';
 import { adjust, yearEffect } from '@/data/year-effect';
 
-export type RowKey = 'maintenance' | 'reliability' | 'power' | 'comfort';
+export type RowKey = 'maintenance' | 'reliability' | 'power' | 'comfort' | 'storage';
 // Free official specs (RDW) per car id: undefined while loading, null when none were found.
 export type OfficialMap = Record<string, OfficialSpecs | null | undefined>;
 
@@ -38,6 +39,7 @@ export function detailsFor(car: Car, officialMap: OfficialMap) {
     reliability: { ...base.reliability, score: adjust(base.reliability.score, fx.reliability), recalls: [] as string[] },
     comfort: { ...base.comfort, score: adjust(base.comfort.score, fx.comfort) },
     official,
+    boot: bootFor(car.make, car.model, car.body),
   };
 }
 // Prices are in euro for Ireland and get converted to the chosen country's currency.
@@ -59,6 +61,10 @@ const EXPLAIN: Record<RowKey, { title: string; how: string }> = {
   power: {
     title: 'Power',
     how: 'Approximate manufacturer power for the typical engine in our list. More power is not always better: it usually also means higher fuel use and insurance.',
+  },
+  storage: {
+    title: 'Storage: boot space',
+    how: 'Boot size in litres with the rear seats up, from typical manufacturer figures for the common version of each model (our own rounded numbers). Estate and saloon versions of a model differ, so treat it as about right. More litres means more room for luggage, a pram or sports kit.',
   },
   comfort: {
     title: 'Comfort',
@@ -100,6 +106,13 @@ export function RowDetails({ row, cars, country, official }: { row: RowKey; cars
                 ))}
                 <ThemedText type="smallBold">
                   Total: {price([sum(d.parts, 0), sum(d.parts, 1)], country)}
+                </ThemedText>
+              </>
+            ) : row === 'storage' ? (
+              <>
+                <ThemedText type="small">About {d.boot.litres} litres</ThemedText>
+                <ThemedText type="caption" themeColor="textSecondary">
+                  {d.boot.estimated ? 'Guessed from the car type, not this exact model.' : 'Typical figure for this model.'}
                 </ThemedText>
               </>
             ) : row === 'power' ? (

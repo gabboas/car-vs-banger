@@ -10,6 +10,8 @@ import { WinnerCard } from '@/components/winner-card';
 import { Screen } from '@/components/screen';
 import { VersionPicker } from '@/components/version-picker';
 import { ThemedText } from '@/components/themed-text';
+import { SpinningValue } from '@/components/spinning-value';
+import { useSuspense } from '@/hooks/use-suspense';
 import { Spacing } from '@/constants/theme';
 import { RowDetails, GoodToKnow, detailsFor, powerText, price, type OfficialMap, type RowKey } from '@/components/row-details';
 import { carName, type Car } from '@/data/cars';
@@ -27,6 +29,7 @@ const ROWS: { key: RowKey; label: string }[] = [
   { key: 'reliability', label: 'Reliability' },
   { key: 'power', label: 'Power' },
   { key: 'comfort', label: 'Comfort' },
+  { key: 'storage', label: 'Boot space' },
 ];
 
 // The short value shown in a table cell.
@@ -38,6 +41,7 @@ function cellValue(key: RowKey, car: Car, country: Country, official: OfficialMa
     return price([low, high], country).replace(' to ', '–');
   }
   if (key === 'power') return d.official && d.official.hpRange[1] - d.official.hpRange[0] >= 10 && d.hp === d.official.hp ? `${d.official.hpRange[0]}–${d.official.hpRange[1]} hp` : powerText(d);
+  if (key === 'storage') return `${d.boot.litres} L`;
   return `${d[key].score} / 10`;
 }
 
@@ -49,6 +53,8 @@ export default function CompareScreen() {
   const { missing, loading: checkingEngines } = useMissingEngines(cars);
   // The comparison only shows once every car has a year and an engine size.
   const ready = cars.length >= 2 && missing.length === 0;
+  // Slot-machine reveal: the numbers spin, then settle row by row, then the best pick appears.
+  const { settled, done } = useSuspense(ready ? cars.map((c) => `${c.id}-${c.year}-${c.litres}`).join('|') : null, ROWS.length);
   const reviews = useCarReviews(ready ? cars : []);
   const official = useCarOfficial(ready ? cars : []);
 
@@ -87,7 +93,7 @@ export default function CompareScreen() {
               </ThemedText>
             ))}
           </View>
-          {ROWS.map(({ key, label }) => (
+          {ROWS.map(({ key, label }, index) => (
             <Pressable
               key={key}
               onPress={() => setOpen(key)}
@@ -102,9 +108,12 @@ export default function CompareScreen() {
                 {label} ›
               </ThemedText>
               {cars.map((car) => (
-                <ThemedText key={car.id} type="small" style={[styles.cell, styles.value]}>
-                  {cellValue(key, car, country, official)}
-                </ThemedText>
+                <SpinningValue
+                  key={car.id}
+                  text={cellValue(key, car, country, official)}
+                  settled={index < settled}
+                  style={[styles.cell, styles.value]}
+                />
               ))}
             </Pressable>
           ))}
@@ -131,7 +140,13 @@ export default function CompareScreen() {
         </Card>
       )}
 
-      {ready && <WinnerCard cars={cars} country={country} official={official} />}
+      {ready && !done && (
+        <Card style={styles.empty}>
+          <ThemedText type="heading">Calculating…</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">Who is the best pick?</ThemedText>
+        </Card>
+      )}
+      {ready && done && <WinnerCard cars={cars} country={country} official={official} />}
       {ready && <VersionPicker cars={cars} />}
       {ready && <RowDetails row={open} cars={cars} country={country} official={official} />}
       {ready && <GoodToKnow cars={cars} country={country} official={official} />}
