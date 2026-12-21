@@ -5,8 +5,14 @@ import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Pop, Radius, Spacing } from '@/constants/theme';
 import { MAX_CARS, useCompare } from '@/context/compare-context';
-import { carName } from '@/data/cars';
+import { carName, type Car } from '@/data/cars';
 import { useTheme } from '@/hooks/use-theme';
+
+// Once the user has picked a version, show only what they picked (never the catalog engine of the search result).
+function engineLabel(car: Car) {
+  if (car.pickedVersion) return car.litres ? `${car.litres.toFixed(1)} L${car.fuel ? ` ${car.fuel}` : ''}` : (car.fuel ?? '');
+  return car.litres ? `${car.litres.toFixed(1)} L${car.fuel ? ` ${car.fuel}` : ''}` : (car.engine ?? '');
+}
 
 // Three boxes side by side: a picked car fills a box, an empty box says "Add car".
 export function CarSlots() {
@@ -29,9 +35,9 @@ export function CarSlots() {
             <ThemedText type="smallBold" numberOfLines={2}>
               {car.model}
             </ThemedText>
-            {car.litres || car.engine ? (
+            {engineLabel(car) ? (
               <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
-                {car.litres ? `${car.litres.toFixed(1)} L${car.fuel ? ` ${car.fuel}` : ''}` : car.engine}
+                {engineLabel(car)}
               </ThemedText>
             ) : null}
             <Pressable

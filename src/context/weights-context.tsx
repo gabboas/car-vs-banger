@@ -1,6 +1,6 @@
 /**
- * How much the user cares about each of the six categories. It only changes the OVERALL score
- * (the best pick); the "category winners" never depend on it.
+ * How much the user cares about each of the six categories. It changes the OVERALL score
+ * (the best pick); categories set to Off are also left out of the winners list.
  * Level 0 = ignore, 1 to 5 = how important. Everything starts at 3, so all six count equally.
  */
 

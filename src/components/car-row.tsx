@@ -22,7 +22,12 @@ export function CarRow({ car, onAdded }: { car: Car; onAdded?: () => void }) {
   const fit = checkBudget(car.make, car.model, budget, country);
   const disabled = !picked && isFull;
   // Until an engine is chosen, say so instead of showing the list's default engine as if it were picked.
-  const details = picked && !pickedCar?.pickedVersion ? 'Engine not chosen yet' : [car.engine, car.fuel].filter(Boolean).join(' · ');
+  // Once the user picked a version, show that one (not the list's default engine).
+  const details = !picked
+    ? [car.engine, car.fuel].filter(Boolean).join(' · ')
+    : !pickedCar?.pickedVersion
+      ? 'Engine not chosen yet'
+      : [pickedCar.litres ? `${pickedCar.litres.toFixed(1)} L` : undefined, pickedCar.fuel].filter(Boolean).join(' · ');
 
   function toggle() {
     if (picked) {

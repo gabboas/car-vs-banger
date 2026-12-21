@@ -28,7 +28,7 @@ export function ImportanceSliders() {
   return (
     <View style={styles.wrap}>
       <ThemedText type="caption" themeColor="textSecondary">
-        Tap a step to say how much each thing matters to you. The overall score updates. Who wins each category stays the same.
+        Tap a step to say how much each thing matters to you. The overall score updates. Categories set to Off are left out of the winners too.
       </ThemedText>
       {ROWS.map(({ key, label }) => {
         const level = weights[key];
@@ -47,6 +47,8 @@ export function ImportanceSliders() {
               {Array.from({ length: MAX_LEVEL + 1 }, (_, n) => {
                 const filled = n > 0 && n <= level;
                 const selected = n === level;
+                // A chosen "Off" gets a solid dark fill so it is easy to spot (the numbers use the tint colour).
+                const offSelected = n === 0 && selected;
                 return (
                   <Pressable
                     key={n}
@@ -58,11 +60,11 @@ export function ImportanceSliders() {
                       styles.step,
                       {
                         borderColor: selected ? theme.tint : theme.border,
-                        backgroundColor: filled ? theme.tint : 'transparent',
+                        backgroundColor: offSelected ? theme.text : filled ? theme.tint : 'transparent',
                         borderWidth: selected ? 2 : 1,
                       },
                     ]}>
-                    <ThemedText type="caption" style={{ color: filled ? theme.onTint : theme.text }}>
+                    <ThemedText type="caption" style={{ color: offSelected ? theme.background : filled ? theme.onTint : theme.text }}>
                       {n === 0 ? 'Off' : n}
                     </ThemedText>
                   </Pressable>
