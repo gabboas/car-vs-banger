@@ -50,12 +50,19 @@ export function allSizesToShow(options: VersionOptions | null, fuel: string | un
 /**
  * Does this car still need a choice? `options` is the lookup answer: undefined = still checking,
  * null = lookup failed or model unknown (we then offer common sizes), otherwise the real options.
- * The year is always needed. The size is needed unless the chosen fuel has none (electric).
+ * Year, fuel and engine size are all required. The size is not needed if the chosen fuel has none (electric).
  */
+export function missingParts(car: Car, options: VersionOptions | null | undefined): { year: boolean; fuel: boolean; size: boolean } {
+  if (options === undefined) return { year: car.year === undefined, fuel: true, size: true }; // still checking
+  const year = car.year === undefined;
+  const fuel = !(car.pickedVersion && car.fuel);
+  if (fuel) return { year, fuel, size: sizesFor(options, undefined, car.year).length > 0 };
+  const sizes = sizesFor(options, car.fuel, car.year);
+  const size = sizes.length > 0 && !(car.litres !== undefined && sizes.includes(car.litres));
+  return { year, fuel, size };
+}
+
 export function needsChoice(car: Car, options: VersionOptions | null | undefined): boolean {
-  if (options === undefined) return true; // still checking
-  if (car.year === undefined) return true;
-  const sizes = sizesFor(options, car.pickedVersion ? car.fuel : undefined, car.year);
-  if (sizes.length === 0) return false;
-  return !(car.pickedVersion && car.litres !== undefined && sizes.includes(car.litres));
+  const m = missingParts(car, options);
+  return m.year || m.fuel || m.size;
 }

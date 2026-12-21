@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 
 import type { Car } from '@/data/cars';
-import { allSizesToShow as _a, fuelsFor as _f, needsChoice, sizesFor as _s } from '@/data/engine-gate';
+import { allSizesToShow as _a, fuelsFor as _f, missingParts as _m, needsChoice, sizesFor as _s } from '@/data/engine-gate';
 import type { VersionOptions } from '@/server/car-official';
 
 // Re-exported so screens keep importing from this hook file.
 export const allSizesToShow = _a;
 export const fuelsFor = _f;
 export const sizesFor = _s;
+export const missingParts = _m;
 
 const cache = new Map<string, VersionOptions | null>();
 const failed = new Set<string>();
@@ -69,4 +70,9 @@ export function useMissingEngines(cars: Car[]): { missing: Car[]; loading: boole
   });
   const loading = cars.some((c) => !known(keyOf(c.make, c.model)));
   return { missing, loading };
+}
+
+// True while any of these cars still lacks a year, fuel or engine size (also while we are still checking).
+export function useAnyMissing(cars: Car[]): boolean {
+  return useMissingEngines(cars).missing.length > 0;
 }

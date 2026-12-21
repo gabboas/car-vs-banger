@@ -20,6 +20,11 @@ test('no year: blocked, even with a size', () => {
   assert.equal(needsChoice({ ...car, pickedVersion: true, litres: 2 }, options), true);
 });
 
+test('year and size but no fuel: blocked', () => {
+  assert.equal(needsChoice({ ...car, year: 2017, litres: 2 }, options), true);
+  assert.equal(needsChoice({ ...car, year: 2017, pickedVersion: true, litres: 2 }, options), true);
+});
+
 test('year but no size: blocked', () => {
   assert.equal(needsChoice({ ...car, year: 2017 }, options), true);
 });
@@ -29,12 +34,12 @@ test('year and a real size: allowed', () => {
 });
 
 test('a size that does not exist for that year: blocked', () => {
-  assert.equal(needsChoice({ ...car, year: 2012, pickedVersion: true, litres: 1.5 }, options), true);
+  assert.equal(needsChoice({ ...car, year: 2012, pickedVersion: true, fuel: 'Petrol', litres: 1.5 }, options), true);
 });
 
 test('lookup failed or model unknown (null): common sizes must still be picked', () => {
   assert.equal(needsChoice({ ...car, year: 2017 }, null), true);
-  assert.equal(needsChoice({ ...car, year: 2017, pickedVersion: true, litres: 1.6 }, null), false);
+  assert.equal(needsChoice({ ...car, year: 2017, pickedVersion: true, fuel: 'Petrol', litres: 1.6 }, null), false);
 });
 
 test('electric needs no size, but still a year', () => {

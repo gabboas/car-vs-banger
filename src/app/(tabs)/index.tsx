@@ -12,6 +12,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { checkBudget, useBudget } from '@/context/budget-context';
 import { useCompare } from '@/context/compare-context';
+import { useAnyMissing } from '@/hooks/use-car-versions';
 import { useCountry } from '@/hooks/use-country';
 import { CARS, POPULAR_IDS } from '@/data/cars';
 import { useTheme } from '@/hooks/use-theme';
@@ -21,6 +22,7 @@ import { useTheme } from '@/hooks/use-theme';
 export default function SearchScreen() {
   const theme = useTheme();
   const { cars } = useCompare();
+  const incomplete = useAnyMissing(cars);
   const { budget } = useBudget();
   const { country } = useCountry();
   const popular = CARS.filter(
@@ -54,8 +56,14 @@ export default function SearchScreen() {
         </ThemedText>
         <CarSlots />
         <Button
-          label={cars.length < 2 ? `Add ${2 - cars.length} more to compare` : 'Compare now'}
-          disabled={cars.length < 2}
+          label={
+            cars.length < 2
+              ? `Add ${2 - cars.length} more to compare`
+              : incomplete
+                ? 'Pick year, fuel and engine for each car'
+                : 'Compare now'
+          }
+          disabled={cars.length < 2 || incomplete}
           onPress={() => router.navigate('/compare')}
         />
       </Card>
