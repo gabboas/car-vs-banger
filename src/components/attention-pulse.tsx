@@ -38,10 +38,10 @@ export function AttentionPulse({ active, pulsing = true, children }: PropsWithCh
   const glow = reduceMotion ? 0.14 : !pulsing ? 0.08 : beat.interpolate({ inputRange: [0, 1], outputRange: [0.06, 0.24] });
 
   return (
-    <Animated.View style={{ transform: [{ scale }], borderRadius: Radius.medium, padding: Spacing.one, margin: -Spacing.one }}>
+    <Animated.View style={{ transform: [{ scale }], borderRadius: Radius.large, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one, marginVertical: -Spacing.one }}>
       <Animated.View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.tint, opacity: glow, borderRadius: Radius.medium, margin: 2 }]}
+        style={[StyleSheet.absoluteFill, { backgroundColor: theme.tint, opacity: glow, borderRadius: Radius.large }]}
       />
       {children}
     </Animated.View>
