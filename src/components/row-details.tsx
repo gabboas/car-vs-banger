@@ -9,9 +9,10 @@ import type { OfficialSpecs } from '@/server/car-official';
 import { carName, type Car } from '@/data/cars';
 import type { Country } from '@/data/countries';
 import { bootFor } from '@/data/boot-space';
+import { estimateFuel, fuelText, type FuelUse } from '@/data/fuel-economy';
 import { adjust, yearEffect } from '@/data/year-effect';
 
-export type RowKey = 'maintenance' | 'reliability' | 'power' | 'comfort' | 'storage';
+export type RowKey = 'maintenance' | 'reliability' | 'power' | 'comfort' | 'storage' | 'economy';
 // Free official specs (RDW) per car id: undefined while loading, null when none were found.
 export type OfficialMap = Record<string, OfficialSpecs | null | undefined>;
 
@@ -40,6 +41,7 @@ export function detailsFor(car: Car, officialMap: OfficialMap) {
     comfort: { ...base.comfort, score: adjust(base.comfort.score, fx.comfort) },
     official,
     boot: bootFor(car.make, car.model, car.body),
+    fuelUse: (official?.litresPer100km ? { l100: official.litresPer100km, estimated: false } : estimateFuel(official?.fuel ?? car.fuel, car.body)) as FuelUse,
   };
 }
 // Prices are in euro for Ireland and get converted to the chosen country's currency.
@@ -61,6 +63,10 @@ const EXPLAIN: Record<RowKey, { title: string; how: string }> = {
   power: {
     title: 'Power',
     how: 'Approximate manufacturer power for the typical engine in our list. More power is not always better: it usually also means higher fuel use and insurance.',
+  },
+  economy: {
+    title: 'Fuel economy',
+    how: 'Litres of fuel per 100 km, combined (lower is better). We use the official figure from the Dutch registry (RDW) when it has one for this model; otherwise a rough guess from the fuel type and car size, marked as a guess. Electric cars use no fuel and count as the best. It does not include electricity cost.',
   },
   storage: {
     title: 'Storage: boot space',
@@ -106,6 +112,13 @@ export function RowDetails({ row, cars, country, official }: { row: RowKey; cars
                 ))}
                 <ThemedText type="smallBold">
                   Total: {price([sum(d.parts, 0), sum(d.parts, 1)], country)}
+                </ThemedText>
+              </>
+            ) : row === 'economy' ? (
+              <>
+                <ThemedText type="small">{fuelText(d.fuelUse)}</ThemedText>
+                <ThemedText type="caption" themeColor="textSecondary">
+                  {d.fuelUse.estimated ? 'Guessed from the fuel type and car size, not this exact car.' : `Official combined figure (RDW, ${d.official?.fuel}).`}
                 </ThemedText>
               </>
             ) : row === 'storage' ? (

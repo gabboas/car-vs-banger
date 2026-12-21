@@ -14,6 +14,7 @@ import { SpinningValue } from '@/components/spinning-value';
 import { useSuspense } from '@/hooks/use-suspense';
 import { Spacing } from '@/constants/theme';
 import { RowDetails, GoodToKnow, detailsFor, powerText, price, type OfficialMap, type RowKey } from '@/components/row-details';
+import { fuelText } from '@/data/fuel-economy';
 import { carName, type Car } from '@/data/cars';
 import type { Country } from '@/data/countries';
 import { useCompare } from '@/context/compare-context';
@@ -30,6 +31,7 @@ const ROWS: { key: RowKey; label: string }[] = [
   { key: 'power', label: 'Power' },
   { key: 'comfort', label: 'Comfort' },
   { key: 'storage', label: 'Boot space' },
+  { key: 'economy', label: 'Fuel economy' },
 ];
 
 // The short value shown in a table cell.
@@ -41,6 +43,7 @@ function cellValue(key: RowKey, car: Car, country: Country, official: OfficialMa
     return price([low, high], country).replace(' to ', '–');
   }
   if (key === 'power') return d.official && d.official.hpRange[1] - d.official.hpRange[0] >= 10 && d.hp === d.official.hp ? `${d.official.hpRange[0]}–${d.official.hpRange[1]} hp` : powerText(d);
+  if (key === 'economy') return fuelText(d.fuelUse);
   if (key === 'storage') return `${d.boot.litres} L`;
   return `${d[key].score} / 10`;
 }
