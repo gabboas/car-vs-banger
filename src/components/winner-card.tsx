@@ -79,5 +79,5 @@ const styles = StyleSheet.create({
   name: { color: Brand.onPrimary },
   light: { color: Brand.onPrimary },
   wins: { marginTop: Spacing.two, gap: 2 },
-  dim: { color: '#BFD8D3', marginTop: Spacing.one },
+  dim: { color: Brand.onPrimaryDim, marginTop: Spacing.one },
 });

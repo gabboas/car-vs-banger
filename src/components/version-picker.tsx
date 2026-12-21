@@ -45,7 +45,7 @@ export function CarVersion({ car }: { car: Car }) {
       onPress={onPress}
       accessibilityRole="button"
       style={[styles.chip, { borderColor: active ? theme.tint : theme.border, backgroundColor: active ? theme.tint : 'transparent' }]}>
-      <ThemedText type="caption" style={active ? { color: '#fff' } : undefined}>
+      <ThemedText type="caption" style={active ? { color: theme.onTint } : undefined}>
         {label}
       </ThemedText>
     </Pressable>
@@ -53,8 +53,8 @@ export function CarVersion({ car }: { car: Car }) {
 
   // A fuel or size this model never came with (for the chosen fuel and year): red, struck through, not tappable.
   const unavailable = (label: string) => (
-    <View key={label} style={[styles.chip, { borderColor: theme.border, opacity: 0.55 }]} accessibilityState={{ disabled: true }}>
-      <ThemedText type="caption" style={{ color: '#E5484D', textDecorationLine: 'line-through' }}>
+    <View key={label} style={[styles.chip, { borderColor: theme.unsold }]} accessibilityState={{ disabled: true }}>
+      <ThemedText type="caption" style={{ color: theme.unsold, textDecorationLine: 'line-through' }}>
         {label}
       </ThemedText>
     </View>

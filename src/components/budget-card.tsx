@@ -26,7 +26,7 @@ export function BudgetCard() {
       onPress={onPress}
       accessibilityRole="button"
       style={[styles.chip, { borderColor: theme.tint, backgroundColor: active ? theme.tint : theme.card }, Pop]}>
-      <ThemedText type="small" style={{ color: active ? '#fff' : theme.tint, fontWeight: '600' }}>
+      <ThemedText type="small" style={{ color: active ? theme.onTint : theme.tint, fontWeight: '600' }}>
         {label}
       </ThemedText>
     </Pressable>
