@@ -15,6 +15,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
       id: car.id,
       name: carName(car),
       hp: d.hp,
+      boot: d.boot.litres,
       reliability: d.reliability.score,
       comfort: d.comfort.score,
       partsCost: midParts(d.parts, country),
@@ -23,6 +24,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
   });
   const ranked = rankCars(inputs);
   const [winner, ...others] = ranked;
+  const wins = ranked.categories.filter((c) => c.names.length < ranked.length);
   const guessed = inputs.filter((i) => i.generic).length;
 
   return (
@@ -42,8 +44,20 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
           {o.name}: {o.overall.toFixed(1)} / 10
         </ThemedText>
       ))}
+      {wins.length > 0 && (
+        <View style={styles.wins}>
+          <ThemedText type="caption" style={styles.kicker}>
+            WINNER OF EACH CATEGORY
+          </ThemedText>
+          {wins.map((c) => (
+            <ThemedText key={c.label} type="caption" style={styles.light}>
+              {c.label}: {c.names.join(' / ')} ({c.value})
+            </ThemedText>
+          ))}
+        </View>
+      )}
       <ThemedText type="caption" style={styles.dim}>
-        How it is worked out: reliability, comfort, power and cheap parts count equally, each scaled to 10. Your own needs
+        How it is worked out: reliability, comfort, power, cheap parts and boot space count equally, each scaled to 10, and the overall is their average. No single category decides it. Your own needs
         may differ, so read the details below.
         {guessed > 0 ? ` ${guessed} car(s) only have brand-based estimates, so treat this pick as a rough guide.` : ''}
       </ThemedText>
@@ -63,5 +77,6 @@ const styles = StyleSheet.create({
   kicker: { color: Brand.accent, fontWeight: '700', letterSpacing: 1 },
   name: { color: Brand.onPrimary },
   light: { color: Brand.onPrimary },
+  wins: { marginTop: Spacing.two, gap: 2 },
   dim: { color: '#BFD8D3', marginTop: Spacing.one },
 });
