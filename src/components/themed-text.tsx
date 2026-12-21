@@ -14,7 +14,10 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   const theme = useTheme();
   const color = type === 'link' ? theme.tint : theme[themeColor ?? 'text'];
 
-  return <Text style={[{ color }, styles[type], style]} {...rest} />;
+  // Titles and headings are real headings for screen readers (h1 / h2 on the web).
+  const headingProps =
+    type === 'title' ? { role: 'heading' as const, 'aria-level': 1 } : type === 'heading' ? { role: 'heading' as const, 'aria-level': 2 } : {};
+  return <Text style={[{ color }, styles[type], style]} {...headingProps} {...rest} />;
 }
 
 const styles = StyleSheet.create({

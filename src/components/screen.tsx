@@ -1,5 +1,6 @@
-import type { PropsWithChildren, ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, type PropsWithChildren, type ReactNode } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArcadeLogo } from '@/components/arcade-logo';
@@ -21,6 +22,13 @@ export function Screen({ title, subtitle, header, children }: ScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const introDone = useIntroDone();
+  // The browser tab title (web only). The Search tab has no visible title, so it is named here.
+  const tabTitle = title ?? 'Search';
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS === 'web') document.title = `${tabTitle} · Car vs Banger`;
+    }, [tabTitle]),
+  );
 
   return (
     <ScrollView

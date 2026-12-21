@@ -54,7 +54,7 @@ export default function RankingScreen() {
           </View>
           <CarPhoto make={car.make} model={car.model} shape={car.size} />
           <ThemedText type="caption" themeColor="textSecondary">
-            Reliability {car.reliability} · Comfort {car.comfort} · {car.hp} hp · Parts {country.currency}
+            Reliability {car.reliability} · Comfort {car.comfort} · ~{car.hp} hp · Parts {country.currency}
             {Math.round(car.partsCost)}
             {car.bestAt.length > 0 ? ` · Best: ${car.bestAt.join(', ').toLowerCase()}` : ''}
           </ThemedText>
