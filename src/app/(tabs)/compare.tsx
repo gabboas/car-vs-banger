@@ -17,6 +17,8 @@ import { RowDetails, GoodToKnow, detailsFor, powerText, price, type OfficialMap,
 import { fuelText } from '@/data/fuel-economy';
 import { carName, type Car } from '@/data/cars';
 import type { Country } from '@/data/countries';
+import { PixelSprite } from '@/components/pixel-sprite';
+import { CATEGORY_ICONS, categoryPalette } from '@/constants/category-icons';
 import { useCompare } from '@/context/compare-context';
 import { useCountry } from '@/hooks/use-country';
 import { useCarReviews } from '@/hooks/use-car-reviews';
@@ -107,9 +109,16 @@ export default function CompareScreen() {
                 { borderBottomColor: theme.border },
                 open === key && { backgroundColor: theme.background },
               ]}>
-              <ThemedText type="caption" themeColor="textSecondary" style={styles.labelCell}>
-                {label} ›
-              </ThemedText>
+              <View style={styles.labelCell}>
+                <PixelSprite
+                  sprite={CATEGORY_ICONS[key]}
+                  palette={categoryPalette(theme.text, theme.tint)}
+                  px={2}
+                />
+                <ThemedText type="caption" themeColor="textSecondary">
+                  {label} ›
+                </ThemedText>
+              </View>
               {cars.map((car) => (
                 <SpinningValue
                   key={car.id}
@@ -220,6 +229,7 @@ const styles = StyleSheet.create({
   },
   labelCell: {
     width: 96,
+    gap: Spacing.one,
   },
   cell: {
     flex: 1,
