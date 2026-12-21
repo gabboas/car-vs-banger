@@ -247,8 +247,8 @@ export function textSprite(text: string, color = 'T'): Sprite {
 // ---------- Colours for the whole arcade scene ----------
 export const ARCADE = {
   night: '#0A0820', // deep background
-  p1: '#1B2C8F', // left half (blue)
-  p2: '#7A0E1C', // right half (red)
+  p1: '#2438B5', // left half (blue)
+  p2: '#A8132A', // right half (red)
   yellow: '#FFE419',
   orange: '#FF6A00',
   white: '#FFFFFF',

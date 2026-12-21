@@ -67,7 +67,7 @@ export function CarRow({ car, onAdded }: { car: Car; onAdded?: () => void }) {
           ios={picked ? 'checkmark' : 'plus'}
           material={picked ? 'check' : 'add'}
           size={22}
-          color={picked ? '#fff' : Brand.onAccent}
+          color={picked ? theme.onTint : Brand.onAccent}
         />
       </View>
     </Pressable>

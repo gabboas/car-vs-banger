@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ArcadeLogo } from '@/components/arcade-logo';
 import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, Brand, MaxContentWidth, Spacing } from '@/constants/theme';
+import { BottomTabInset, Brand, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useIntroDone } from '@/context/intro-context';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -60,6 +60,10 @@ const styles = StyleSheet.create({
   logo: {
     alignSelf: 'flex-start',
     marginBottom: Spacing.one,
+    // Dark arcade plate: the black and red cars nearly vanish on the green header (1.7 to 1.9:1).
+    backgroundColor: '#0A0820',
+    borderRadius: Radius.small,
+    padding: Spacing.one,
   },
   headerTitle: {
     color: Brand.onPrimary,

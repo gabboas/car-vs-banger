@@ -9,23 +9,27 @@ import { Platform } from 'react-native';
 
 // Brand colours that stay the same in light and dark mode.
 export const Brand = {
-  primary: '#0E4D45', // deep petrol green: header and main buttons
-  primaryDark: '#0A3832',
-  accent: '#F2B705', // amber: highlights and the "Compare" call to action
+  primary: '#0B5A50', // deep petrol green: header and main buttons
+  primaryDark: '#094640',
+  accent: '#FFC21A', // amber: highlights and the "Compare" call to action
   onPrimary: '#FFFFFF', // text that sits on top of the primary colour
   onAccent: '#1B1B1B',
+  onPrimaryDim: '#D8EBE7', // softer text on the primary colour (6.5:1)
 } as const;
 
 export const Colors = {
   light: {
     text: '#14181B',
-    textSecondary: '#4A5360',
+    textSecondary: '#3F4852',
     background: '#F2F4F5', // light grey page, so white cards stand out
     card: '#FFFFFF',
     border: '#DDE2E6',
     backgroundElement: '#E8ECEE',
     backgroundSelected: '#D6DEE1',
     tint: Brand.primary,
+    onTint: '#FFFFFF', // text on top of tint (8.1:1)
+    unsold: '#B3261E', // red for fuels/sizes the model never had (5.9:1)
+    tabIndicator: '#D3ECE8',
   },
   dark: {
     text: '#F1F4F5',
@@ -36,6 +40,9 @@ export const Colors = {
     backgroundElement: '#1F272B',
     backgroundSelected: '#2C363B',
     tint: '#5FC1B2',
+    onTint: '#0C1012', // dark text on the light teal (8.9:1); white only gave 2.2:1
+    unsold: '#FF6B6B', // (6.1:1 on cards)
+    tabIndicator: '#2C363B',
   },
 } as const;
 

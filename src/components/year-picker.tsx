@@ -17,7 +17,7 @@ export function YearPicker({ year, onPick }: { year: number | undefined; onPick:
         accessibilityRole="button"
         accessibilityLabel={`Model year ${value}`}
         style={[styles.chip, { borderColor: active ? theme.tint : theme.border, backgroundColor: active ? theme.tint : 'transparent' }]}>
-        <ThemedText type="caption" style={active ? { color: '#fff' } : undefined}>
+        <ThemedText type="caption" style={active ? { color: theme.onTint } : undefined}>
           {label}
         </ThemedText>
       </Pressable>

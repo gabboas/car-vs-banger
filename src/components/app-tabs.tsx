@@ -13,7 +13,7 @@ export default function AppTabs() {
     <NativeTabs
       backgroundColor={colors.card}
       tintColor={colors.tint}
-      indicatorColor={scheme === 'dark' ? colors.backgroundSelected : '#D3ECE8'}
+      indicatorColor={colors.tabIndicator}
       labelStyle={{ selected: { color: colors.tint } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
