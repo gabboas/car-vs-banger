@@ -6,6 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 ## [Unreleased]
 
 ### Changed
+- Category icons redrawn as one bold 16x16 pixel shape each (spanner, shield, bolt, seat, suitcase, fuel drop) with their own colour per category, in light and dark mode (`CategoryColors` in `src/constants/theme.ts`).
+- Best pick card redesigned to match the palette: normal card with a thin amber bar, an amber score badge, overall score bars, a compact category winners list with icons and short names, parts price with currency, and the method behind a "How is this worked out?" tap. Critic report: `reports/icons-best-pick-critic-2026-12-21.md` in project files.
 - Search keeps separate models separate: Toyota Corolla Cross, Aygo X, Citroen C3 Aircross, Ford Mustang Mach-E, Land Rover Range Rover Sport / Evoque / Velar / Discovery Sport and more no longer fold into the shorter model (list: `DISTINCT_MODELS` in `src/data/car-database.ts`). Add a line there when another model goes missing.
 - Fuel chips always list Petrol, Diesel, Hybrid and Electric; the ones a model never came with are red and struck through. MINI trims are sampled one by one so diesel, hybrid and rarer engines show up (e.g. Clubman).
 - The rules for "year and engine size needed before comparing" live in `src/data/engine-gate.ts` with tests (`npm test`) so they cannot break unnoticed.

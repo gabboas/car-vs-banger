@@ -24,7 +24,7 @@ import { useCountry } from '@/hooks/use-country';
 import { useCarReviews } from '@/hooks/use-car-reviews';
 import { useMissingEngines } from '@/hooks/use-car-versions';
 import { useCarOfficial } from '@/hooks/use-car-official';
-import { useTheme } from '@/hooks/use-theme';
+import { useCategoryColors, useTheme } from '@/hooks/use-theme';
 
 // The rows of the comparison table. Tap a row to see the details behind it.
 const ROWS: { key: RowKey; label: string }[] = [
@@ -52,6 +52,7 @@ function cellValue(key: RowKey, car: Car, country: Country, official: OfficialMa
 
 export default function CompareScreen() {
   const theme = useTheme();
+  const catColors = useCategoryColors();
   const { cars } = useCompare();
   const [open, setOpen] = useState<RowKey>('maintenance');
   const { country, status, locate } = useCountry();
@@ -112,7 +113,7 @@ export default function CompareScreen() {
               <View style={styles.labelCell}>
                 <PixelSprite
                   sprite={CATEGORY_ICONS[key]}
-                  palette={categoryPalette(theme.text, theme.tint)}
+                  palette={categoryPalette(catColors[key], open === key ? theme.background : theme.card)}
                   px={2}
                 />
                 <ThemedText type="caption" themeColor="textSecondary">
