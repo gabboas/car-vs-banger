@@ -1,3 +1,4 @@
+import type { CategoryKey } from '@/constants/category-icons';
 import type { Country } from '@/data/countries';
 
 /**
@@ -28,12 +29,13 @@ export type WinnerInput = {
 export type Ranked = WinnerInput & { overall: number; bestAt: string[] };
 
 // Who is best in each category (ties list every car). Shown under the best pick.
-export type CategoryWinner = { label: string; names: string[]; value: string };
+export type CategoryWinner = { key: CategoryKey; label: string; ids: string[]; names: string[]; value: string };
 
 
 export type RankedList = Ranked[] & { categories: CategoryWinner[] };
 
-export function rankCars(cars: WinnerInput[]): RankedList {
+// currency: the symbol put before the parts price (from the user's country).
+export function rankCars(cars: WinnerInput[], currency = '€'): RankedList {
   const maxHp = Math.max(...cars.map((c) => c.hp ?? 0), 1);
   const maxBoot = Math.max(...cars.map((c) => c.boot), 1);
   const fuels = cars.map((c) => c.l100).filter((v) => v > 0);
@@ -62,17 +64,20 @@ export function rankCars(cars: WinnerInput[]): RankedList {
     ['Best fuel economy', best('economy')],
   ];
 
-  const categories: CategoryWinner[] = [
-    { label: 'Reliability', key: 'reliability', value: (c: (typeof scored)[number]) => `${c.reliability} / 10` },
-    { label: 'Comfort', key: 'comfort', value: (c: (typeof scored)[number]) => `${c.comfort} / 10` },
-    { label: 'Power', key: 'power', value: (c: (typeof scored)[number]) => (c.hp ? `${c.hp} hp` : '? hp') },
-    { label: 'Cheapest parts', key: 'cost', value: (c: (typeof scored)[number]) => `about ${Math.round(c.partsCost)}` },
-    { label: 'Fuel economy', key: 'economy', value: (c: (typeof scored)[number]) => (c.l100 === 0 ? 'electric' : `${c.l100.toFixed(1)} L/100km`) },
-    { label: 'Boot space', key: 'storage', value: (c: (typeof scored)[number]) => `${c.boot} L` },
-  ].map(({ label, key, value }) => {
-    const top = Math.max(...scored.map((s) => s[key as 'reliability']));
-    const w = scored.filter((s) => s[key as 'reliability'] === top);
-    return { label, names: w.map((s) => s.name), value: value(w[0]) };
+  // Same order as the comparison table.
+  type Scored = (typeof scored)[number];
+  const order: { key: CategoryKey; label: string; score: 'reliability' | 'comfort' | 'power' | 'cost' | 'storage' | 'economy'; value: (c: Scored) => string }[] = [
+    { key: 'maintenance', label: 'Parts cost', score: 'cost', value: (c) => `about ${currency}${Math.round(c.partsCost)}` },
+    { key: 'reliability', label: 'Reliability', score: 'reliability', value: (c) => `${c.reliability} / 10` },
+    { key: 'power', label: 'Power', score: 'power', value: (c) => (c.hp ? `${c.hp} hp` : '? hp') },
+    { key: 'comfort', label: 'Comfort', score: 'comfort', value: (c) => `${c.comfort} / 10` },
+    { key: 'storage', label: 'Boot space', score: 'storage', value: (c) => `${c.boot} L` },
+    { key: 'economy', label: 'Fuel economy', score: 'economy', value: (c) => (c.l100 === 0 ? 'electric' : `${c.l100.toFixed(1)} L/100km`) },
+  ];
+  const categories: CategoryWinner[] = order.map(({ key, label, score, value }) => {
+    const top = Math.max(...scored.map((s) => s[score]));
+    const w = scored.filter((s) => s[score] === top);
+    return { key, label, ids: w.map((s) => s.id), names: w.map((s) => s.name), value: value(w[0]) };
   });
   const ranked = scored
     .map((s) => ({

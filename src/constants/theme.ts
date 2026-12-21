@@ -46,6 +46,27 @@ export const Colors = {
   },
 } as const;
 
+// One colour per comparison category (icons in the table and in the best pick card),
+// so the colour itself says which category it is. All at least 4.5:1 on the card colour.
+export const CategoryColors = {
+  light: {
+    maintenance: '#B45309', // amber-brown spanner
+    reliability: '#1D5FBF', // blue shield
+    power: '#C62828', // red bolt
+    comfort: '#7B3FB0', // purple seat
+    storage: '#0B5A50', // brand green suitcase
+    economy: '#2F7D1F', // green fuel drop
+  },
+  dark: {
+    maintenance: '#FFB547',
+    reliability: '#7DB2FF',
+    power: '#FF7A6B',
+    comfort: '#C9A2FF',
+    storage: '#5FC1B2',
+    economy: '#7FD857',
+  },
+} as const;
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
 export const Fonts = Platform.select({

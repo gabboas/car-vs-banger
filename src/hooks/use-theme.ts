@@ -3,7 +3,7 @@
  * https://docs.expo.dev/guides/color-schemes/
  */
 
-import { Colors } from '@/constants/theme';
+import { CategoryColors, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export function useTheme() {
@@ -11,4 +11,10 @@ export function useTheme() {
   const theme = scheme === 'dark' ? 'dark' : 'light';
 
   return Colors[theme];
+}
+
+// The six category colours for the current light/dark mode.
+export function useCategoryColors() {
+  const scheme = useColorScheme();
+  return CategoryColors[scheme === 'dark' ? 'dark' : 'light'];
 }

@@ -1,14 +1,33 @@
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { PixelSprite } from '@/components/pixel-sprite';
 import { detailsFor, type OfficialMap } from '@/components/row-details';
 import { ThemedText } from '@/components/themed-text';
+import { CATEGORY_ICONS, categoryPalette } from '@/constants/category-icons';
 import { Brand, Radius, Spacing } from '@/constants/theme';
 import { carName, type Car } from '@/data/cars';
 import type { Country } from '@/data/countries';
 import { midParts, rankCars } from '@/data/winner';
+import { useCategoryColors, useTheme } from '@/hooks/use-theme';
 
-// Spotlight on the best pick of the comparison, with the reason and the runners-up.
+// Short name for the lists ("Corolla 1.8"). Falls back to the full name when two cars would look the same.
+function shortNames(cars: Car[]): Record<string, string> {
+  const short = cars.map((c) => `${c.model}${c.litres ? ` ${c.litres.toFixed(1)}` : ''}`);
+  const clash = new Set(short).size < short.length;
+  return Object.fromEntries(cars.map((c, i) => [c.id, clash ? carName(c) : short[i]]));
+}
+
+/*
+ * Spotlight on the best pick of the comparison. A normal card (white, or dark in dark mode)
+ * with a thin amber bar on top and one loud amber score badge, so it fits the rest of the app.
+ * Below: everyone's overall score as bars, then who won each category, then the method (tap to open).
+ */
 export function WinnerCard({ cars, country, official }: { cars: Car[]; country: Country; official: OfficialMap }) {
+  const theme = useTheme();
+  const catColors = useCategoryColors();
+  const [showHow, setShowHow] = useState(false);
+
   const inputs = cars.map((car) => {
     const d = detailsFor(car, official);
     return {
@@ -23,61 +42,160 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
       generic: d.generic,
     };
   });
-  const ranked = rankCars(inputs);
-  const [winner, ...others] = ranked;
-  const wins = ranked.categories.filter((c) => c.names.length < ranked.length);
+  const ranked = rankCars(inputs, country.currency);
+  const [winner] = ranked;
+  const names = shortNames(cars);
+  // Categories where one car (or a few) beat the rest. A tie between every car is left out.
+  const wins = ranked.categories.filter((c) => c.ids.length < ranked.length);
+  const winnerWon = ranked.categories.filter((c) => c.ids.includes(winner.id) && c.ids.length < ranked.length);
   const guessed = inputs.filter((i) => i.generic).length;
 
   return (
-    <View style={styles.card} accessibilityRole="summary">
-      <ThemedText type="caption" style={styles.kicker}>
-        ★ BEST PICK
-      </ThemedText>
-      <ThemedText type="heading" style={styles.name}>
-        {winner.name}
-      </ThemedText>
-      <ThemedText type="small" style={styles.light}>
-        Overall {winner.overall.toFixed(1)} / 10
-        {winner.bestAt.length > 0 ? ` · ${winner.bestAt.join(', ')}` : ''}
-      </ThemedText>
-      {others.map((o) => (
-        <ThemedText key={o.id} type="caption" style={styles.light}>
-          {o.name}: {o.overall.toFixed(1)} / 10
+    <View
+      style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}
+      accessibilityRole="summary"
+      accessibilityLabel={`Best pick: ${winner.name}, overall ${winner.overall.toFixed(1)} out of 10`}>
+      <View style={styles.topBar} />
+
+      {/* Winner and the big score badge */}
+      <View style={styles.header}>
+        <View style={styles.headerText}>
+          <ThemedText type="caption" style={[styles.kicker, { color: theme.tint }]}>
+            ★ BEST PICK
+          </ThemedText>
+          <ThemedText type="heading">{winner.name}</ThemedText>
+          {winnerWon.length > 0 && (
+            <View style={styles.wonRow}>
+              <ThemedText type="caption" themeColor="textSecondary">
+                Wins {winnerWon.length} of 6
+              </ThemedText>
+              {winnerWon.map((c) => (
+                <PixelSprite key={c.key} sprite={CATEGORY_ICONS[c.key]} palette={categoryPalette(catColors[c.key], theme.card)} px={1} />
+              ))}
+            </View>
+          )}
+        </View>
+        <View style={styles.badge}>
+          <ThemedText style={styles.badgeScore}>{winner.overall.toFixed(1)}</ThemedText>
+          <ThemedText type="caption" style={styles.badgeOutOf}>
+            / 10
+          </ThemedText>
+        </View>
+      </View>
+
+      {/* Everyone's overall score as a bar */}
+      <View style={[styles.section, { borderTopColor: theme.border }]}>
+        <ThemedText type="caption" themeColor="textSecondary" style={styles.sectionTitle}>
+          OVERALL SCORE
         </ThemedText>
-      ))}
+        {ranked.map((r) => (
+          <View key={r.id} style={styles.scoreRow}>
+            <ThemedText type="small" themeColor={r.id === winner.id ? 'text' : 'textSecondary'} style={styles.scoreName} numberOfLines={1}>
+              {names[r.id]}
+            </ThemedText>
+            <View style={[styles.track, { backgroundColor: theme.backgroundElement }]}>
+              <View
+                style={[
+                  styles.fill,
+                  { width: `${Math.max(0, Math.min(10, r.overall)) * 10}%`, backgroundColor: r.id === winner.id ? theme.tint : theme.textSecondary },
+                ]}
+              />
+            </View>
+            <ThemedText type="smallBold" style={styles.scoreValue}>
+              {r.overall.toFixed(1)}
+            </ThemedText>
+          </View>
+        ))}
+      </View>
+
+      {/* Who won each category, in the same order and colours as the table */}
       {wins.length > 0 && (
-        <View style={styles.wins}>
-          <ThemedText type="caption" style={styles.kicker}>
-            WINNER OF EACH CATEGORY
+        <View style={[styles.section, { borderTopColor: theme.border }]}>
+          <ThemedText type="caption" themeColor="textSecondary" style={styles.sectionTitle}>
+            CATEGORY WINNERS
           </ThemedText>
           {wins.map((c) => (
-            <ThemedText key={c.label} type="caption" style={styles.light}>
-              {c.label}: {c.names.join(' / ')} ({c.value})
-            </ThemedText>
+            <View key={c.key} style={styles.catRow}>
+              <PixelSprite sprite={CATEGORY_ICONS[c.key]} palette={categoryPalette(catColors[c.key], theme.card)} px={1} />
+              <ThemedText type="caption" themeColor="textSecondary" style={styles.catLabel} numberOfLines={1}>
+                {c.label}
+              </ThemedText>
+              <ThemedText type="smallBold" style={styles.catName} numberOfLines={1}>
+                {c.ids.map((id) => names[id]).join(', ')}
+              </ThemedText>
+              <ThemedText type="caption" themeColor="textSecondary" style={styles.catValue} numberOfLines={1}>
+                {c.value}
+              </ThemedText>
+            </View>
           ))}
         </View>
       )}
-      <ThemedText type="caption" style={styles.dim}>
-        How it is worked out: reliability, comfort, power, cheap parts, boot space and fuel economy count equally, each scaled to 10, and the overall is their average. No single category decides it. Your own needs
-        may differ, so read the details below.
-        {guessed > 0 ? ` ${guessed} car(s) only have brand-based estimates, so treat this pick as a rough guide.` : ''}
-      </ThemedText>
+
+      {guessed > 0 && (
+        <View style={styles.warning}>
+          <View style={styles.dot} />
+          <ThemedText type="caption" themeColor="textSecondary" style={styles.flex}>
+            {guessed} car(s) only have brand-based estimates, so treat this pick as a rough guide.
+          </ThemedText>
+        </View>
+      )}
+
+      <Pressable
+        onPress={() => setShowHow((v) => !v)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: showHow }}
+        style={styles.howButton}>
+        <ThemedText type="small" style={{ color: theme.tint, fontWeight: '600' }}>
+          How is this worked out? {showHow ? '▴' : '▾'}
+        </ThemedText>
+      </Pressable>
+      {showHow && (
+        <ThemedText type="caption" themeColor="textSecondary">
+          Reliability, comfort, power, cheap parts, boot space and fuel economy count equally, each scaled to 10, and the overall is
+          their average. No single category decides it. Your own needs may differ, so read the details below.
+        </ThemedText>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: Brand.primary,
-    borderRadius: Radius.medium,
-    borderWidth: 2,
-    borderColor: Brand.accent,
+    borderRadius: Radius.large,
+    borderWidth: 1,
+    overflow: 'hidden',
     padding: Spacing.three,
-    gap: Spacing.one,
+    paddingTop: Spacing.three + 4,
+    gap: Spacing.two,
   },
-  kicker: { color: Brand.accent, fontWeight: '700', letterSpacing: 1 },
-  name: { color: Brand.onPrimary },
-  light: { color: Brand.onPrimary },
-  wins: { marginTop: Spacing.two, gap: 2 },
-  dim: { color: Brand.onPrimaryDim, marginTop: Spacing.one },
+  topBar: { position: 'absolute', top: 0, left: 0, right: 0, height: 4, backgroundColor: Brand.accent },
+  header: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  headerText: { flex: 1, gap: Spacing.half },
+  kicker: { fontWeight: '700', letterSpacing: 1 },
+  wonRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap', marginTop: Spacing.one },
+  badge: {
+    width: 64,
+    height: 64,
+    borderRadius: Radius.medium,
+    backgroundColor: Brand.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeScore: { color: Brand.onAccent, fontSize: 24, lineHeight: 28, fontWeight: '800' },
+  badgeOutOf: { color: Brand.onAccent, fontWeight: '600' },
+  section: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.two, gap: Spacing.one },
+  sectionTitle: { fontWeight: '700', letterSpacing: 1 },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 24 },
+  scoreName: { width: 96 },
+  track: { flex: 1, height: 8, borderRadius: Radius.pill, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: Radius.pill },
+  scoreValue: { width: 32, textAlign: 'right' },
+  catRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, minHeight: 28 },
+  catLabel: { width: 92 },
+  catName: { flex: 1 },
+  catValue: { flexShrink: 0, textAlign: 'right' },
+  warning: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Brand.accent },
+  flex: { flex: 1 },
+  howButton: { minHeight: 44, justifyContent: 'center' },
 });
