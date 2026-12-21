@@ -97,7 +97,7 @@ export function CarVersion({ car }: { car: Car }) {
         </ThemedText>
       )}
       {fuels.length > 0 && (
-        <AttentionPulse active={need.fuel}>
+        <AttentionPulse active={need.fuel} pulsing={!need.year}>
         {need.fuel && (
           <ThemedText type="caption" style={{ color: theme.tint, fontWeight: '600' }}>
             Choose the fuel:
@@ -118,7 +118,7 @@ export function CarVersion({ car }: { car: Car }) {
         </AttentionPulse>
       )}
       {sizes.length > 0 && (
-        <AttentionPulse active={need.size && !need.fuel}>
+        <AttentionPulse active={need.size && !need.fuel} pulsing={!need.year}>
         <View style={styles.chips}>
           {need.size && (
             <ThemedText type="caption" style={{ color: theme.tint, fontWeight: '600' }}>
