@@ -13,6 +13,7 @@
 import type { CarDetails, Range } from '@/data/car-details';
 import type { Country } from '@/data/countries';
 import { IDEAL_YEARS } from '@/data/ideal-years';
+import { estimateFuel } from '@/data/fuel-economy';
 import { bootFor } from '@/data/boot-space';
 import { midParts, rankCars, type Ranked } from '@/data/winner';
 
@@ -209,6 +210,7 @@ export function topChoices(country: Country, count = 10, fits: (make: string, mo
       name: `${m.make} ${m.model}`,
       hp: d.hp,
       boot: bootFor(m.make, m.model).litres,
+      l100: estimateFuel(m.noClutch ? 'Electric' : undefined, m.size === 'suv' ? 'SUV' : 'Hatchback').l100,
       reliability: d.reliability.score,
       comfort: d.comfort.score,
       partsCost: midParts(d.parts, country),

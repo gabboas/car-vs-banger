@@ -16,6 +16,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
       name: carName(car),
       hp: d.hp,
       boot: d.boot.litres,
+      l100: d.fuelUse.l100,
       reliability: d.reliability.score,
       comfort: d.comfort.score,
       partsCost: midParts(d.parts, country),
@@ -57,7 +58,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
         </View>
       )}
       <ThemedText type="caption" style={styles.dim}>
-        How it is worked out: reliability, comfort, power, cheap parts and boot space count equally, each scaled to 10, and the overall is their average. No single category decides it. Your own needs
+        How it is worked out: reliability, comfort, power, cheap parts, boot space and fuel economy count equally, each scaled to 10, and the overall is their average. No single category decides it. Your own needs
         may differ, so read the details below.
         {guessed > 0 ? ` ${guessed} car(s) only have brand-based estimates, so treat this pick as a rough guide.` : ''}
       </ThemedText>
