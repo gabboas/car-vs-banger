@@ -15,6 +15,7 @@ export const CAR_PHOTOS: Record<string, string> = {
   'Seat Ibiza': "2026 SEAT Ibiza FR 6F Auto Zuerich 2025 DSC 3262.jpg",
   'Toyota Corolla': "2019-2022 Toyota Corolla G-X 1.8 3BA-ZRE212 (20220911).jpg",
   'Toyota Yaris': "2024 Toyota Yaris Hybrid Z.jpg",
+  'Toyota Yaris Cross': "Toyota Yaris Cross Hybrid Auto Zuerich 2021 IMG 0430.jpg",
   'Toyota RAV4': "2025 Toyota RAV4 Hybrid Z Prototype.jpg",
   'Toyota C-HR': "Toyota C-HR hybrid II GR Sport 1X7A1663.jpg",
   'Ford Focus': "2018 Ford Focus ST-Line X 1.0.jpg",
