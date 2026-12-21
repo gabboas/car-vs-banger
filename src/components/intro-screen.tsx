@@ -32,7 +32,7 @@ import {
 } from '@/constants/arcade-art';
 
 /*
- * The intro when the app starts (about 8 seconds, tap to skip), styled like
+ * The intro when the app starts (about 8 seconds, tap to skip at any time; it then waits for a tap), styled like
  * the "versus" screen of an old arcade fighting game. All drawings are our own
  * pixel art from src/constants/arcade-art.ts.
  *
@@ -58,10 +58,12 @@ const TOTAL = 7800; // ms
 const FIGHT = shine(textShape('FIGHT!'), 4);
 const KO = shine(textShape('K.O.!'), 4);
 const TAP = textSprite('TAP TO START', 'T');
+const SKIP = textSprite('TAP TO SKIP', 'T');
 // The app name uses the same shiny yellow lettering as the VS and the logo.
 const TITLE = NAME;
 const TITLE_COLORS = NAME_PALETTE;
 const YELLOW = { T: ARCADE.yellow };
+const WHITE = { T: ARCADE.white };
 const CAR_RIGHT = flip(CAR);
 
 // ---------- Small timeline helpers (they run on the animation thread: "worklet") ----------
@@ -151,9 +153,8 @@ export function IntroScreen({ onDone }: Props) {
       const done = setTimeout(finish, 1500);
       return () => clearTimeout(done);
     }
+    // No auto-close: the screen waits on "TAP TO START" until the player taps.
     t.set(withTiming(TOTAL, { duration: TOTAL, easing: Easing.linear }));
-    const done = setTimeout(finish, TOTAL + 300);
-    return () => clearTimeout(done);
   }, [layout, reduceMotion, t]);
 
   const onLayout = (e: LayoutChangeEvent) => {
@@ -182,7 +183,7 @@ function Scene({ t, L }: { t: SharedValue<number>; L: Layout }) {
   // The "world" shakes on big hits. The health bars and words stay still.
   const world = useAnimatedStyle(() => {
     const v = t.get();
-    const s = Math.max(shakeAt(v, 1150, 320), shakeAt(v, 3250, 350), shakeAt(v, 3900, 150) * 0.4) * px * 3;
+    const s = Math.max(shakeAt(v, 1150, 320), shakeAt(v, 3250, 350), shakeAt(v, 3900, 150) * 0.4) * px * 1.2; // gentle: big shakes are hard on the eyes
     return { transform: [{ translateX: Math.sin(v * 0.9) * s }, { translateY: Math.cos(v * 1.3) * s }] };
   });
   // Blue half and red half slide in from the sides.
@@ -191,7 +192,8 @@ function Scene({ t, L }: { t: SharedValue<number>; L: Layout }) {
   // White flash on impacts.
   const flash = useAnimatedStyle(() => {
     const v = t.get();
-    return { opacity: Math.max(shakeAt(v, 1150, 250), shakeAt(v, 3250, 200), shakeAt(v, 3500, 160) * 0.7) * 0.85 };
+    // Soft, slightly longer flashes (max 35%): fewer sharp bright pulses, safer for sensitive eyes.
+    return { opacity: Math.max(shakeAt(v, 1150, 350), shakeAt(v, 3250, 300), shakeAt(v, 3500, 240) * 0.7) * 0.35 };
   });
 
   return (
@@ -225,6 +227,7 @@ function Scene({ t, L }: { t: SharedValue<number>; L: Layout }) {
       <Title t={t} L={L} />
       <Banner t={t} L={L} y={L.bannerY} a={2300} b={3000} sprite={FIGHT} palette={SHINE} scale={2} />
       <Banner t={t} L={L} y={L.bannerY} a={3500} b={4500} sprite={KO} palette={SHINE} scale={3} />
+      <SkipHint t={t} L={L} />
       <Outro t={t} L={L} />
 
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ARCADE.white }, flash]} />
@@ -442,6 +445,20 @@ function Title({ t, L }: { t: SharedValue<number>; L: Layout }) {
   return (
     <Animated.View pointerEvents="none" style={[styles.abs, styles.center, { top: L.titleTop }, style]}>
       <PixelSprite sprite={TITLE} palette={TITLE_COLORS} px={L.titlePx} />
+    </Animated.View>
+  );
+}
+
+// A small "TAP TO SKIP" from the start, until "TAP TO START" takes over.
+function SkipHint({ t, L }: { t: SharedValue<number>; L: Layout }) {
+  const px = Math.max(2, Math.floor(L.px / 2));
+  const style = useAnimatedStyle(() => {
+    const v = t.get();
+    return { opacity: Math.min(seg(v, 400, 700), 1 - seg(v, 4400, 4600)) * 0.8 };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[styles.abs, styles.center, { bottom: L.px * 10 }, style]}>
+      <PixelSprite sprite={SKIP} palette={WHITE} px={px} />
     </Animated.View>
   );
 }
