@@ -132,6 +132,13 @@ export default function CompareScreen() {
         </Card>
       )}
 
+      {ready && !done && (
+        <Card style={styles.empty}>
+          <ThemedText type="heading">Calculating…</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">Who is the best pick?</ThemedText>
+        </Card>
+      )}
+      {ready && done && <WinnerCard cars={cars} country={country} official={official} />}
       {ready && (
         <Card>
           <ThemedText type="small">
@@ -152,13 +159,6 @@ export default function CompareScreen() {
         </Card>
       )}
 
-      {ready && !done && (
-        <Card style={styles.empty}>
-          <ThemedText type="heading">Calculating…</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">Who is the best pick?</ThemedText>
-        </Card>
-      )}
-      {ready && done && <WinnerCard cars={cars} country={country} official={official} />}
       {ready && <VersionPicker cars={cars} />}
       {ready && <RowDetails row={open} cars={cars} country={country} official={official} />}
       {ready && <GoodToKnow cars={cars} country={country} official={official} />}

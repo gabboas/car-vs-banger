@@ -34,6 +34,8 @@ export default function SearchScreen() {
         // Looks like a search box, but opens the car picker when tapped.
         <Pressable
           onPress={() => router.push('/pick-car')}
+          accessibilityRole="search"
+          accessibilityLabel="Search make or model"
           style={({ pressed }) => [
             styles.searchBox,
             { backgroundColor: theme.card },

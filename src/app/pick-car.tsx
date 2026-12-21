@@ -57,6 +57,7 @@ export default function PickCarScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
+            accessibilityLabel="Search make or model"
             placeholder="Type a car, e.g. Audi A3"
             placeholderTextColor={theme.textSecondary}
             autoFocus

@@ -31,7 +31,7 @@ export function CarPhoto({ make, model, shape }: Props) {
         onError={() => setBroken(true)}
         accessibilityLabel={`Photo of ${make} ${model}`}
       />
-      <Pressable onPress={() => Linking.openURL(photo.page)} accessibilityRole="link">
+      <Pressable onPress={() => Linking.openURL(photo.page)} accessibilityRole="link" style={styles.credit}>
         <ThemedText type="caption" themeColor="textSecondary">
           Photo: Wikimedia Commons (author, licence) ›
         </ThemedText>
@@ -43,5 +43,6 @@ export function CarPhoto({ make, model, shape }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: 2 },
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: Radius.medium, backgroundColor: '#0002' },
+  credit: { minHeight: 44, justifyContent: 'center' },
   fallback: { alignItems: 'center' },
 });

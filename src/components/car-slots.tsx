@@ -23,7 +23,7 @@ export function CarSlots() {
           <View
             key={car.id}
             style={[styles.slot, { backgroundColor: theme.card, borderColor: theme.tint }]}>
-            <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
+            <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1} style={styles.makeText}>
               {car.make}
             </ThemedText>
             <ThemedText type="smallBold" numberOfLines={2}>
@@ -38,6 +38,7 @@ export function CarSlots() {
               onPress={() => removeCar(car.id)}
               hitSlop={14}
               style={styles.remove}
+              accessibilityRole="button"
               accessibilityLabel={`Remove ${carName(car)}`}>
               <Icon ios="xmark.circle.fill" material="cancel" size={22} color={theme.textSecondary} />
             </Pressable>
@@ -83,9 +84,14 @@ const styles = StyleSheet.create({
   },
   remove: {
     position: 'absolute',
-    top: Spacing.one,
-    right: Spacing.one,
+    top: 0,
+    right: 0,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  makeText: { paddingRight: 28 },
   pressed: {
     opacity: 0.6,
   },

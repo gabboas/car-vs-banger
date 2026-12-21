@@ -9,6 +9,7 @@ export function ExternalLink({ href, ...rest }: Props) {
     <Link
       target="_blank"
       {...rest}
+      style={[{ minHeight: 44, display: 'flex', textAlignVertical: 'center' }, rest.style]}
       href={href}
       onPress={async (event) => {
         if (process.env.EXPO_OS !== 'web') {

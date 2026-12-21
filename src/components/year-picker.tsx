@@ -32,5 +32,5 @@ export function YearPicker({ year, onPick }: { year: number | undefined; onPick:
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', gap: Spacing.two, paddingVertical: Spacing.half },
-  chip: { borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center' },
+  chip: { borderWidth: 1, borderRadius: Radius.pill, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
 });
