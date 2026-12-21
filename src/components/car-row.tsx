@@ -38,6 +38,10 @@ export function CarRow({ car, onAdded }: { car: Car; onAdded?: () => void }) {
     <Pressable
       onPress={toggle}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={picked ? `Remove ${carName(car)} from comparison` : `Add ${carName(car)}`}
+      accessibilityState={{ checked: picked, disabled }}
+      aria-pressed={picked}
       style={({ pressed }) => [
         styles.row,
         { backgroundColor: theme.card, borderColor: picked ? theme.tint : theme.border },

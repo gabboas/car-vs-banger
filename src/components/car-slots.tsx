@@ -23,7 +23,7 @@ export function CarSlots() {
           <View
             key={car.id}
             style={[styles.slot, { backgroundColor: theme.card, borderColor: theme.tint }]}>
-            <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1} style={styles.makeText}>
+            <ThemedText type="caption" themeColor="textSecondary" numberOfLines={2} style={styles.makeText}>
               {car.make}
             </ThemedText>
             <ThemedText type="smallBold" numberOfLines={2}>
@@ -39,7 +39,7 @@ export function CarSlots() {
               hitSlop={14}
               style={styles.remove}
               accessibilityRole="button"
-              accessibilityLabel={`Remove ${carName(car)}`}>
+              accessibilityLabel={`Remove ${carName(car)} from comparison`}>
               <Icon ios="xmark.circle.fill" material="cancel" size={22} color={theme.textSecondary} />
             </Pressable>
           </View>
@@ -47,6 +47,8 @@ export function CarSlots() {
           <Pressable
             key={`empty-${index}`}
             onPress={() => router.push('/pick-car')}
+            accessibilityRole="button"
+            accessibilityLabel="Add a car"
             style={({ pressed }) => [
               styles.slot,
               styles.empty,

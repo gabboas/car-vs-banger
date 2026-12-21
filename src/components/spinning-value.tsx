@@ -4,8 +4,12 @@ import type { StyleProp, TextStyle } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 
 // Replaces every digit of `text` with a random one, so the width stays the same while it "spins".
+// Only the first word (the number) spins; units like "L/100km" stay readable.
 function scramble(text: string) {
-  return text.replace(/\d/g, () => String(Math.floor(Math.random() * 10)));
+  const space = text.indexOf(' ');
+  const head = space === -1 ? text : text.slice(0, space);
+  const tail = space === -1 ? '' : text.slice(space);
+  return head.replace(/\d/g, () => String(Math.floor(Math.random() * 10))) + tail;
 }
 
 /** Shows `text` once `settled`; until then the digits flicker like a jackpot machine. */

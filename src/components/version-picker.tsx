@@ -45,6 +45,9 @@ export function CarVersion({ car }: { car: Car }) {
       key={label}
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: active }}
+      aria-pressed={active}
       style={[styles.chip, { borderColor: active ? theme.tint : theme.border, backgroundColor: active ? theme.tint : 'transparent' }]}>
       <ThemedText type="caption" style={active ? { color: theme.onTint } : undefined}>
         {label}
@@ -54,7 +57,7 @@ export function CarVersion({ car }: { car: Car }) {
 
   // A fuel or size this model never came with (for the chosen fuel and year): red, struck through, not tappable.
   const unavailable = (label: string) => (
-    <View key={label} style={[styles.chip, { borderColor: theme.unsold }]} accessibilityState={{ disabled: true }}>
+    <View key={label} style={[styles.chip, { borderColor: theme.unsold }]} accessibilityRole="button" accessibilityLabel={`${label}, not sold for this model${car.year ? ` around ${car.year}` : ''}`} accessibilityState={{ disabled: true }}>
       <ThemedText type="caption" style={{ color: theme.unsold, textDecorationLine: 'line-through' }}>
         {label}
       </ThemedText>
@@ -119,12 +122,12 @@ export function CarVersion({ car }: { car: Car }) {
       )}
       {sizes.length > 0 && (
         <AttentionPulse active={need.size && !need.fuel} pulsing={!need.year}>
+        {need.size && (
+          <ThemedText type="caption" style={{ color: theme.tint, fontWeight: '600' }}>
+            {need.fuel ? 'Pick the fuel first, then the engine size:' : 'Choose the engine size:'}
+          </ThemedText>
+        )}
         <View style={styles.chips}>
-          {need.size && (
-            <ThemedText type="caption" style={{ color: theme.tint, fontWeight: '600' }}>
-              {need.fuel ? 'Pick the fuel first, then the engine size:' : 'Choose the engine size:'}
-            </ThemedText>
-          )}
           {sizes.map((l) =>
             available.includes(l)
               ? chip(`${l.toFixed(1)} L`, !!car.pickedVersion && car.litres === l, () => setVersion(car.id, fuelPicked, l))

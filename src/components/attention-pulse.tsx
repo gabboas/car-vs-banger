@@ -41,7 +41,7 @@ export function AttentionPulse({ active, pulsing = true, children }: PropsWithCh
     <Animated.View style={{ transform: [{ scale }], borderRadius: Radius.medium, padding: Spacing.one, margin: -Spacing.one }}>
       <Animated.View
         pointerEvents="none"
-        style={[StyleSheet.absoluteFill, { backgroundColor: theme.tint, opacity: glow, borderRadius: Radius.medium }]}
+        style={[StyleSheet.absoluteFill, { backgroundColor: theme.tint, opacity: glow, borderRadius: Radius.medium, margin: 2 }]}
       />
       {children}
     </Animated.View>
