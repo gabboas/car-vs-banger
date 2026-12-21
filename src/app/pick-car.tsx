@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -20,6 +20,10 @@ import { useTheme } from '@/hooks/use-theme';
 // Type any car name: we ask several online sources and show what they agree on.
 export default function PickCarScreen() {
   const theme = useTheme();
+  const navigation = useNavigation();
+  // Close the picker. If it was opened directly (page reload, installed app, shared link) there is no screen
+  // behind it, so going back would do nothing: show the home screen instead.
+  const closePicker = () => (navigation.canGoBack() ? router.back() : router.replace('/'));
   const { cars, addCar, hasCar, isFull } = useCompare();
   const [query, setQuery] = useState('');
   const typed = query.trim();
@@ -142,7 +146,7 @@ export default function PickCarScreen() {
           }
         />
 
-        <Button label="Done" variant="primary" onPress={() => router.back()} />
+        <Button label="Done" variant="primary" onPress={closePicker} />
       </View>
     </View>
   );
