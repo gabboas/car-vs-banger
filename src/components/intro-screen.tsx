@@ -1,5 +1,6 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
   Extrapolation,
@@ -53,12 +54,18 @@ import {
  */
 
 const TOTAL = 7800; // ms
+// The short version (second visit on): only the middle of the story, from the VS landing to the name, about 2 s.
+const SHORT_FROM = 1000; // ms on the full timeline
+const SHORT_TO = 1850; // ms: the name is up, and the referee has not appeared yet
+const SHORT_RUN = 1100; // real ms the short clock takes
+const SHORT_HOLD = 900; // real ms it stays on the last picture before closing
 
 // Pixel words, made once.
 const FIGHT = shine(textShape('FIGHT!'), 4);
 const KO = shine(textShape('K.O.!'), 4);
 const TAP = textSprite('TAP TO START', 'T');
 const SKIP = textSprite('TAP TO SKIP', 'T');
+const VICTORY = textSprite('VICTORY', 'T');
 // The app name uses the same shiny yellow lettering as the VS and the logo.
 const TITLE = NAME;
 const TITLE_COLORS = NAME_PALETTE;
@@ -104,9 +111,13 @@ type Layout = {
   titlePx: number; // pixel size of the app name
   titleTop: number; // top of the app name, just above the VS
   bannerY: number; // middle of the space for FIGHT!, K.O.!
+  top: number; // safe space above (notch, status bar)
+  bottom: number; // safe space below (gesture bar)
 };
 
-function makeLayout(w: number, h: number): Layout {
+type Insets = { top: number; bottom: number };
+
+function makeLayout(w: number, h: number, insets: Insets): Layout {
   const px = Math.max(2, Math.min(6, Math.floor(Math.min(w / 100, h / 75))));
   const carW = CAR[0].length * px;
   const carH = CAR.length * px;
@@ -120,7 +131,7 @@ function makeLayout(w: number, h: number): Layout {
   // The app name: big, but it must fit the screen width.
   const titlePx = Math.max(2, Math.min(Math.round(px * 1.34), Math.floor((w * 0.92) / TITLE[0].length)));
   const titleTop = vsRestY - px * 2 - TITLE.length * titlePx;
-  const hudBottom = px * 20;
+  const hudBottom = px * 20 + insets.top;
   return {
     w, h, px, cx, floorY, carW, carH, gap,
     p1X: cx - gap - carW,
@@ -130,13 +141,19 @@ function makeLayout(w: number, h: number): Layout {
     titlePx,
     titleTop,
     bannerY: (hudBottom + titleTop) / 2,
+    top: insets.top,
+    bottom: insets.bottom,
   };
 }
 
-type Props = { onDone: () => void };
+type Props = { onDone: () => void; short?: boolean };
 
-export function IntroScreen({ onDone }: Props) {
-  const [layout, setLayout] = useState<Layout | null>(null);
+export function IntroScreen({ onDone, short = false }: Props) {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const insets = useSafeAreaInsets();
+  // Worked out again whenever the screen size or the safe areas change (rotation, resized window, browser bar).
+  const layout = useMemo(() => (size ? makeLayout(size.w, size.h, insets) : null), [size, insets]);
+  const ready = layout !== null; // the clock starts once, not on every resize
   const reduceMotion = useReducedMotion();
   const t = useSharedValue(0);
 
@@ -146,7 +163,13 @@ export function IntroScreen({ onDone }: Props) {
 
   // Start the clock once we know the screen size.
   useEffect(() => {
-    if (!layout) return;
+    if (!ready) return;
+    if (short && !reduceMotion) {
+      t.set(SHORT_FROM);
+      t.set(withTiming(SHORT_TO, { duration: SHORT_RUN, easing: Easing.linear }));
+      const done = setTimeout(finish, SHORT_RUN + SHORT_HOLD);
+      return () => clearTimeout(done);
+    }
     if (reduceMotion) {
       // Phones set to "reduce motion" just see the final picture briefly.
       t.set(TOTAL);
@@ -155,11 +178,12 @@ export function IntroScreen({ onDone }: Props) {
     }
     // No auto-close: the screen waits on "TAP TO START" until the player taps.
     t.set(withTiming(TOTAL, { duration: TOTAL, easing: Easing.linear }));
-  }, [layout, reduceMotion, t]);
+  }, [ready, reduceMotion, short, t]);
 
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
-    if (!layout && width > 0 && height > 0) setLayout(makeLayout(width, height));
+    if (width <= 0 || height <= 0) return;
+    setSize((old) => (old && old.w === width && old.h === height ? old : { w: width, h: height }));
   };
 
   return (
@@ -169,7 +193,7 @@ export function IntroScreen({ onDone }: Props) {
         onPress={onDone}
         accessibilityRole="button"
         accessibilityLabel="Car vs Banger intro: the black car beats the red banger. Tap to start.">
-        {layout && <Scene t={t} L={layout} />}
+        {layout && <Scene t={t} L={layout} short={short} />}
       </Pressable>
     </View>
   );
@@ -177,7 +201,7 @@ export function IntroScreen({ onDone }: Props) {
 
 // ---------- The whole scene ----------
 
-function Scene({ t, L }: { t: SharedValue<number>; L: Layout }) {
+function Scene({ t, L, short }: { t: SharedValue<number>; L: Layout; short: boolean }) {
   const { px, w, h, cx, floorY } = L;
 
   // The "world" shakes on big hits. The health bars and words stay still.
@@ -215,7 +239,8 @@ function Scene({ t, L }: { t: SharedValue<number>; L: Layout }) {
             <View key={i} style={[styles.floorLine, { top: (i * i + 1) * px * 4 }]} />
           ))}
         </View>
-        <Referee t={t} L={L} />
+        {!short && <Referee t={t} L={L} />}
+        <WinnerGlow t={t} L={L} />
         <Cars t={t} L={L} />
         <Smoke t={t} L={L} />
         <BigVs t={t} L={L} />
@@ -228,6 +253,7 @@ function Scene({ t, L }: { t: SharedValue<number>; L: Layout }) {
       <Banner t={t} L={L} y={L.bannerY} a={2300} b={3000} sprite={FIGHT} palette={SHINE} scale={2} />
       <Banner t={t} L={L} y={L.bannerY} a={3500} b={4500} sprite={KO} palette={SHINE} scale={3} />
       <SkipHint t={t} L={L} />
+      <Winner t={t} L={L} />
       <Outro t={t} L={L} />
 
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: ARCADE.white }, flash]} />
@@ -400,7 +426,7 @@ function Hud({ t, L }: { t: SharedValue<number>; L: Layout }) {
   );
 
   return (
-    <Animated.View style={[styles.abs, styles.hud, { top: margin * 2, left: margin, right: margin }, drop]}>
+    <Animated.View style={[styles.abs, styles.hud, { top: margin * 2 + L.top, left: margin, right: margin }, drop]}>
       {bar(p1, p1Dmg, 'left')}
       <View style={{ width: px * 6 }} />
       {bar(p2, p2Dmg, 'right')}
@@ -457,8 +483,37 @@ function SkipHint({ t, L }: { t: SharedValue<number>; L: Layout }) {
     return { opacity: Math.min(seg(v, 400, 700), 1 - seg(v, 4400, 4600)) * 0.8 };
   });
   return (
-    <Animated.View pointerEvents="none" style={[styles.abs, styles.center, { bottom: L.px * 10 }, style]}>
+    <Animated.View pointerEvents="none" style={[styles.abs, styles.center, { bottom: L.px * 10 + L.bottom }, style]}>
       <PixelSprite sprite={SKIP} palette={WHITE} px={px} />
+    </Animated.View>
+  );
+}
+
+// After the K.O. the black car (the winner) gets a soft yellow glow behind it. It fades in once and stays still.
+function WinnerGlow({ t, L }: { t: SharedValue<number>; L: Layout }) {
+  const { px, carW, carH, p1X, carTop } = L;
+  const style = useAnimatedStyle(() => ({ opacity: seg(t.get(), 3700, 4300) }));
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.abs, { left: p1X - px * 3, top: carTop - px * 3, width: carW + px * 6, height: carH + px * 2, borderRadius: px * 4, borderWidth: Math.max(2, px / 2), borderColor: ARCADE.yellow, backgroundColor: 'rgba(255,228,25,0.18)' }, style]}
+    />
+  );
+}
+
+// A "VICTORY" tag (the pixel font has no W) on the floor under the black car.
+function Winner({ t, L }: { t: SharedValue<number>; L: Layout }) {
+  const { px, carW, p1X, floorY } = L;
+  const wpx = Math.max(2, Math.min(Math.floor(px / 2), Math.floor(carW / VICTORY[0].length)));
+  const style = useAnimatedStyle(() => {
+    const v = t.get();
+    return { opacity: seg(v, 4000, 4300), transform: [{ scale: interpolate(v, [4000, 4150, 4300], [1.8, 0.95, 1], Extrapolation.CLAMP) }] };
+  });
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.abs, { left: p1X, width: carW, top: floorY + px * 3, alignItems: 'center' }, style]}>
+      <PixelSprite sprite={VICTORY} palette={YELLOW} px={wpx} />
     </Animated.View>
   );
 }
@@ -466,9 +521,9 @@ function SkipHint({ t, L }: { t: SharedValue<number>; L: Layout }) {
 function Outro({ t, L }: { t: SharedValue<number>; L: Layout }) {
   const { px } = L;
   // "TAP TO START" blinks, like an arcade machine waiting for a coin.
-  const tap = useAnimatedStyle(() => ({ opacity: Math.floor(t.get() / 400) % 2 ? 0 : 1 }));
+  const tap = useAnimatedStyle(() => ({ opacity: Math.floor(t.get() / 400) % 2 ? 0 : seg(t.get(), 4400, 4600) })); // only once the skip hint has gone
   return (
-    <View pointerEvents="none" style={[styles.abs, styles.center, { bottom: px * 10 }]}>
+    <View pointerEvents="none" style={[styles.abs, styles.center, { bottom: px * 10 + L.bottom }]}>
       <Animated.View style={tap}>
         <PixelSprite sprite={TAP} palette={YELLOW} px={px} />
       </Animated.View>
