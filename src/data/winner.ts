@@ -1,5 +1,6 @@
 import type { CategoryKey } from '@/constants/category-icons';
 import type { Country } from '@/data/countries';
+import { EQUAL_WEIGHTS, type Weights } from '@/context/weights-context';
 
 /**
  * Picks the best car of the comparison.
@@ -11,7 +12,8 @@ import type { Country } from '@/data/countries';
  *   - Running cost: the 5-part parts total compared with the cheapest car (cheapest = 10).
  *   - Boot space: litres compared with the biggest boot (biggest = 10).
  *   - Fuel economy: litres per 100 km compared with the thriftiest car (thriftiest or electric = 10).
- * The overall score is the average of the six.
+ * The overall score is the average of the six. By default they count equally; the user can give each
+ * a level from 0 (ignore) to 5, and then the overall is a weighted average (level x score, divided by the total levels).
  */
 
 export type WinnerInput = {
@@ -35,7 +37,7 @@ export type CategoryWinner = { key: CategoryKey; label: string; ids: string[]; n
 export type RankedList = Ranked[] & { categories: CategoryWinner[] };
 
 // currency: the symbol put before the parts price (from the user's country).
-export function rankCars(cars: WinnerInput[], currency = '€'): RankedList {
+export function rankCars(cars: WinnerInput[], currency = '€', weights: Weights = EQUAL_WEIGHTS): RankedList {
   const maxHp = Math.max(...cars.map((c) => c.hp ?? 0), 1);
   const maxBoot = Math.max(...cars.map((c) => c.boot), 1);
   const fuels = cars.map((c) => c.l100).filter((v) => v > 0);
@@ -48,7 +50,18 @@ export function rankCars(cars: WinnerInput[], currency = '€'): RankedList {
     const cost = c.partsCost > 0 ? (minCost / c.partsCost) * 10 : 5;
     const economy = c.l100 === 0 ? 10 : (minFuel / c.l100) * 10;
     const storage = (c.boot / maxBoot) * 10;
-    return { ...c, overall: (c.reliability + c.comfort + power + cost + storage + economy) / 6, power, cost, storage, economy };
+    const parts = [
+      [weights.reliability, c.reliability],
+      [weights.comfort, c.comfort],
+      [weights.power, power],
+      [weights.maintenance, cost],
+      [weights.storage, storage],
+      [weights.economy, economy],
+    ];
+    const total = parts.reduce((t, [w]) => t + w, 0);
+    // Everything switched off: fall back to an equal average so the page still shows something.
+    const overall = total > 0 ? parts.reduce((t, [w, s]) => t + w * s, 0) / total : parts.reduce((t, [, s]) => t + s, 0) / 6;
+    return { ...c, overall, power, cost, storage, economy };
   });
 
   const best = (key: 'reliability' | 'comfort' | 'power' | 'cost' | 'storage' | 'economy') => {

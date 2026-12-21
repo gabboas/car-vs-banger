@@ -9,6 +9,7 @@ import { BudgetProvider } from '@/context/budget-context';
 import { CompareProvider } from '@/context/compare-context';
 import { CountryProvider } from '@/context/country-context';
 import { IntroDoneContext } from '@/context/intro-context';
+import { WeightsProvider } from '@/context/weights-context';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 // The root of the app. It wraps every screen in:
@@ -45,6 +46,7 @@ export default function RootLayout() {
       <CountryProvider>
       <BudgetProvider>
       <CompareProvider>
+      <WeightsProvider>
         <StatusBar style="light" />
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -59,6 +61,7 @@ export default function RootLayout() {
           />
         </Stack>
         {showIntro && <IntroScreen onDone={finishIntro} short={shortIntro} />}
+      </WeightsProvider>
       </CompareProvider>
       </BudgetProvider>
       </CountryProvider>

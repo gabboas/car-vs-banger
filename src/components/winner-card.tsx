@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { ImportanceSliders } from '@/components/importance-sliders';
 import { PixelSprite } from '@/components/pixel-sprite';
 import { detailsFor, type OfficialMap } from '@/components/row-details';
 import { ThemedText } from '@/components/themed-text';
 import { CATEGORY_ICONS, categoryPalette } from '@/constants/category-icons';
 import { Brand, Radius, Spacing } from '@/constants/theme';
+import { useWeights } from '@/context/weights-context';
 import { carName, type Car } from '@/data/cars';
 import type { Country } from '@/data/countries';
 import { midParts, rankCars } from '@/data/winner';
@@ -27,6 +29,8 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
   const theme = useTheme();
   const catColors = useCategoryColors();
   const [showHow, setShowHow] = useState(false);
+  const [showMatters, setShowMatters] = useState(false);
+  const { weights, isDefault } = useWeights();
 
   const inputs = cars.map((car) => {
     const d = detailsFor(car, official);
@@ -42,7 +46,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
       generic: d.generic,
     };
   });
-  const ranked = rankCars(inputs, country.currency);
+  const ranked = rankCars(inputs, country.currency, weights);
   const [winner] = ranked;
   const names = shortNames(cars);
   // Categories where one car (or a few) beat the rest. A tie between every car is left out.
@@ -140,6 +144,19 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
         </View>
       )}
 
+      <View style={[styles.section, { borderTopColor: theme.border }]}>
+        <Pressable
+          onPress={() => setShowMatters((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showMatters }}
+          style={styles.howButton}>
+          <ThemedText type="small" style={{ color: theme.tint, fontWeight: '600' }}>
+            What matters most to you?{isDefault ? '' : ' (changed)'} {showMatters ? '▴' : '▾'}
+          </ThemedText>
+        </Pressable>
+        {showMatters && <ImportanceSliders />}
+      </View>
+
       <Pressable
         onPress={() => setShowHow((v) => !v)}
         accessibilityRole="button"
@@ -151,8 +168,9 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
       </Pressable>
       {showHow && (
         <ThemedText type="caption" themeColor="textSecondary">
-          Reliability, comfort, power, cheap parts, boot space and fuel economy count equally, each scaled to 10, and the overall is
-          their average. No single category decides it. Your own needs may differ, so read the details below.
+          Reliability, comfort, power, cheap parts, boot space and fuel economy are each scaled to 10, and the overall is their
+          average. At first they count equally. If you change “What matters most to you?”, each one is multiplied by the importance you
+          gave it (Off = ignored) before averaging. Only the overall changes, not the category winners. Read the details below too.
         </ThemedText>
       )}
     </View>
