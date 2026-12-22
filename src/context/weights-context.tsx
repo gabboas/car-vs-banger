@@ -23,20 +23,47 @@ export const EQUAL_WEIGHTS: Weights = {
 };
 
 type WeightsState = {
+  /** What the ranking uses: the chosen level, or 0 when the category is switched off. */
   weights: Weights;
+  /** The last level 1 to 5 of each category, kept while it is switched off. */
+  levels: Weights;
+  enabled: Record<CategoryKey, boolean>;
   setLevel: (key: CategoryKey, level: number) => void;
+  toggle: (key: CategoryKey) => void;
   reset: () => void;
   isDefault: boolean;
+};
+
+const ALL_ON: Record<CategoryKey, boolean> = {
+  maintenance: true,
+  reliability: true,
+  power: true,
+  comfort: true,
+  storage: true,
+  economy: true,
 };
 
 const WeightsContext = createContext<WeightsState | null>(null);
 
 export function WeightsProvider({ children }: PropsWithChildren) {
-  const [weights, setWeights] = useState<Weights>(EQUAL_WEIGHTS);
-  const setLevel = (key: CategoryKey, level: number) => setWeights((w) => ({ ...w, [key]: level }));
-  const reset = () => setWeights(EQUAL_WEIGHTS);
-  const isDefault = (Object.keys(weights) as CategoryKey[]).every((k) => weights[k] === DEFAULT_LEVEL);
-  return <WeightsContext.Provider value={{ weights, setLevel, reset, isDefault }}>{children}</WeightsContext.Provider>;
+  const [levels, setLevels] = useState<Weights>(EQUAL_WEIGHTS);
+  const [enabled, setEnabled] = useState(ALL_ON);
+  // Picking a level also switches the category back on.
+  const setLevel = (key: CategoryKey, level: number) => {
+    setLevels((l) => ({ ...l, [key]: level }));
+    setEnabled((e) => ({ ...e, [key]: true }));
+  };
+  const toggle = (key: CategoryKey) => setEnabled((e) => ({ ...e, [key]: !e[key] }));
+  const reset = () => {
+    setLevels(EQUAL_WEIGHTS);
+    setEnabled(ALL_ON);
+  };
+  const keys = Object.keys(levels) as CategoryKey[];
+  const weights = Object.fromEntries(keys.map((k) => [k, enabled[k] ? levels[k] : 0])) as Weights;
+  const isDefault = keys.every((k) => enabled[k] && levels[k] === DEFAULT_LEVEL);
+  return (
+    <WeightsContext.Provider value={{ weights, levels, enabled, setLevel, toggle, reset, isDefault }}>{children}</WeightsContext.Provider>
+  );
 }
 
 export function useWeights() {

@@ -135,6 +135,13 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
       </View>
 
       {/* Who won each category, in the same order and colours as the table */}
+      {active.length === 0 && (
+        <View style={[styles.section, { borderTopColor: theme.border }]}>
+          <ThemedText type="small" themeColor="textSecondary">
+            All categories are switched off, so there are no category winners. Open “What matters most to you?” and switch one on.
+          </ThemedText>
+        </View>
+      )}
       {active.length > 0 && (
         <View style={[styles.section, { borderTopColor: theme.border }]}>
           <ThemedText type="caption" themeColor="textSecondary" style={styles.sectionTitle}>
@@ -179,7 +186,7 @@ export function WinnerCard({ cars, country, official }: { cars: Car[]; country: 
         <ThemedText type="caption" themeColor="textSecondary">
           Reliability, comfort, power, cheap parts, boot space and fuel economy are each scaled to 10, and the overall is their
           average. At first they count equally. If you change “What matters most to you?”, each one is multiplied by the importance you
-          gave it (Off = ignored) before averaging. Categories set to Off are also left out of the winners list. Read the details below too.
+          gave it (switched off = ignored) before averaging. Categories switched off are also left out of the winners list. Read the details below too.
         </ThemedText>
       )}
     </View>
