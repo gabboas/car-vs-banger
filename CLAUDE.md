@@ -9,6 +9,14 @@
 - If he explains code back in his own words and the idea is right, don't nitpick the wording. Step in only when something is actually wrong.
 - GitHub: gabboas.
 
+## Private notes (left out on purpose)
+
+This repo is public, so on 27 Dec 2026 some planning details were moved out of this file. Nothing was lost and the plans have not changed.
+
+- They are in Gabriel's private notes: `CLAUDE.local.md` on his laptop (ignored by git), or the Claude project's own chat or instructions.
+- If a task depends on those plans and you can't see the notes, ask Gabriel. Don't guess.
+- Don't put private planning details back into this file or any other committed file, commit message or pull request.
+
 ## The product
 
 Help people in Ireland choose between used cars by showing the **real cost of owning them**, not just the sticker price.
