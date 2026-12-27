@@ -43,3 +43,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Private notes for Claude, never committed
+CLAUDE.local.md

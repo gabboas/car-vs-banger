@@ -4,7 +4,7 @@
 
 ## Who you're working with
 
-- Gabriel, Dublin, Ireland. Windows laptop (PowerShell / VS Code terminal), Android phone with Expo Go.
+- Gabriel. Windows laptop (PowerShell / VS Code terminal), Android phone with Expo Go.
 - Relearning JavaScript and learning React Native by building this. Explain simply, one step at a time, and let him make small edits himself when it helps him learn. Don't dump big blocks of code without explaining what each part does.
 - If he explains code back in his own words and the idea is right, don't nitpick the wording. Step in only when something is actually wrong.
 - GitHub: gabboas.
@@ -23,8 +23,7 @@ It started from Gabriel's own car hunt, which makes him the first test user.
 
 1. **Web first, as a PWA.** The Expo project runs on web and Android from one codebase. Launch on the web (installable PWA), get users and feedback, then ship to the Google Play Store with the same code. No iOS plans for now.
    - Why: no store fee or review delays, instant updates, a shareable link, and the pages can show up in Google searches such as "VW Golf maintenance cost".
-2. **Money: affiliate links first.** Link each part price to Micks Garage / Autodoc through their affiliate programs. Users pay nothing and the app earns commission. Later: optional paid tier (e.g. Stripe) for extras such as saved comparisons. Ads are a last resort.
-3. **Small MVP before big infrastructure.** Ireland only, a short list of popular used cars, one parts source. Expand only once it's proven useful.
+2. **Small MVP before big infrastructure.** Ireland only, a short list of popular used cars, one parts source. Expand only once it's proven useful.
 
 ## Architecture
 
@@ -37,7 +36,7 @@ It started from Gabriel's own car hunt, which makes him the first test user.
 
 ## Data plan and rules
 
-- **Parts prices:** Micks Garage (Irish) and Autodoc (Europe-wide). First check for an **affiliate program, product feed or API**. Only scrape if a site's terms allow it, and keep it gentle (cached, low volume).
+- **Parts prices:** Micks Garage (Irish) and Autodoc (Europe-wide). First check for an **official product feed or API**. Only scrape if a site's terms allow it, and keep it gentle (cached, low volume).
 - Parts sites identify cars by make/model/engine/year (often by Irish reg plate too). The car-picker UI should collect enough detail to match the right parts.
 - **Power:** a plain number (hp/kW) from official manufacturer specs.
 - **Reliability:** partly from parts costs and how often those parts fail, plus owner-review signals. Show the method to the user.
@@ -55,7 +54,7 @@ It started from Gabriel's own car hunt, which makes him the first test user.
 ## Git and versioning
 
 - **Git from day one.** The repo already exists (Expo made the first commit). Commit small, working steps with clear messages, and push to GitHub (gabboas) regularly. Remote: github.com/gabboas/car-compare.
-- **Never commit secrets** (API keys, affiliate keys). Keep them in `.env` files listed in `.gitignore`.
+- **Never commit secrets** (such as API keys). Keep them in `.env` files listed in `.gitignore`.
 - **Semantic versioning** (MAJOR.MINOR.PATCH), kept the same in `package.json` and `app.json`:
   - Starting at **0.1.0** while it's pre-launch. The 0.x versions mean "still changing".
   - PATCH (0.1.**1**) for bug fixes, MINOR (0.**2**.0) for new features, MAJOR (**1**.0.0) for the first public launch, and later for big breaking changes.
@@ -65,14 +64,14 @@ It started from Gabriel's own car hunt, which makes him the first test user.
 
 - PowerShell blocked `npx` ("running scripts is disabled"). Fixed with `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 - Node updated from v21.6.0 to v26.15.0 (LTS), checked 16 Dec 2026.
-- No accounts needed yet. Later: Expo account (builds and hosting), affiliate program sign-ups, Google Play Console when going to Android.
+- No accounts needed yet. Later: Expo account (builds and hosting), Google Play Console when going to Android.
 
 ## Roadmap
 
 1. **Housekeeping:** done (16 Dec 2026).
 2. **Car picker screen:** choose 2 to 3 cars from a small curated list (make, model, engine, year). Works on web and phone.
 3. **Comparison screen:** cars side by side, using **hard-coded sample data** first so the UI can be built and tested before any real data.
-4. **First real data:** one API route that gets parts prices for one car from one source (affiliate feed if possible), with caching.
+4. **First real data:** one API route that gets parts prices for one car from one source (official feed if possible), with caching.
 5. **Scores:** power, then reliability and comfort with visible methods.
-6. **PWA launch:** installable web app, deployed, with affiliate links live.
-7. **Later:** more cars and sources, accounts/paid extras, Play Store release.
+6. **PWA launch:** installable web app, deployed.
+7. **Later:** more cars and sources, accounts, Play Store release.
